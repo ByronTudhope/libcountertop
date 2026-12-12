@@ -37,6 +37,7 @@ type Receiver struct {
 
 	source  *esphome.TextSensor
 	expires *esphome.Sensor
+	link    *esphome.TextSensor
 }
 
 func NewReceiver(opts ReceiverOptions) *Receiver {
@@ -65,7 +66,15 @@ func NewReceiver(opts ReceiverOptions) *Receiver {
 		},
 		DeviceClass: "timestamp",
 	}
-	for _, b := range []*esphome.Base{&r.source.Base, &r.expires.Base} {
+	r.link = &esphome.TextSensor{
+		Base: esphome.Base{
+			ObjectID: "cast_multizone_link",
+			Name:     "Cast multizone link",
+			Icon:     "mdi:link-variant",
+			Category: esphome.CategoryDiagnostic,
+		},
+	}
+	for _, b := range []*esphome.Base{&r.source.Base, &r.expires.Base, &r.link.Base} {
 		b.DeviceID = opts.DeviceID
 	}
 
@@ -79,6 +88,7 @@ func NewReceiver(opts ReceiverOptions) *Receiver {
 	}
 	server.Multizone = func() bool { return r.settings.Read().Multizone }
 	server.Credentials = r.credentials
+	server.Link = r.link.Set
 	r.server = New(server)
 	return r
 }
@@ -86,7 +96,7 @@ func NewReceiver(opts ReceiverOptions) *Receiver {
 func (r *Receiver) Name() string { return "cast receiver" }
 
 func (r *Receiver) Entities() []esphome.Entity {
-	return append(r.knobs.Entities(), r.source, r.expires)
+	return append(r.knobs.Entities(), r.source, r.expires, r.link)
 }
 
 func (r *Receiver) Settings() *Controls { return r.knobs }
@@ -110,6 +120,9 @@ func (r *Receiver) apply(was, now schema.Cast) {
 	if was.Oracle != now.Oracle || was.Bundle != now.Bundle || was.Forecast != now.Forecast ||
 		was.ForecastID != now.ForecastID {
 		r.server.Retarget()
+	}
+	if was.Forecast != now.Forecast || was.ForecastID != now.ForecastID {
+		r.server.Reregister()
 	}
 }
 

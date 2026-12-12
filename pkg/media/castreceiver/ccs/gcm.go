@@ -14,6 +14,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -36,10 +37,11 @@ const (
 
 // GCMCreds is the persisted Google Cloud Messaging identity.
 type GCMCreds struct {
-	AndroidID     uint64 `json:"android_id"`
-	SecurityToken uint64 `json:"security_token"`
-	InstanceID    string `json:"instance_id"`
-	Token         string `json:"token"`
+	AndroidID     uint64   `json:"android_id"`
+	SecurityToken uint64   `json:"security_token"`
+	InstanceID    string   `json:"instance_id"`
+	Token         string   `json:"token"`
+	Received      []string `json:"received_persistent_ids,omitempty"`
 }
 
 // gcm is the device's GCM/MCS client: it owns the persisted identity, registers
@@ -200,6 +202,7 @@ func (g *gcm) register(ctx context.Context) error {
 type push struct {
 	Type      string
 	ProtoData []byte
+	Data      []byte
 	Raw       []byte
 }
 
@@ -212,8 +215,12 @@ func (g *gcm) listen(ctx context.Context, onPush func(push)) error {
 		return err
 	}
 	defer conn.Close()
-	if _, err := conn.Write(append([]byte{41}, g.login()...)); err != nil {
+	if _, err := conn.Write(append([]byte{41}, g.login(g.creds.Received)...)); err != nil {
 		return err
+	}
+	stream := &mcsStream{out: 1, acked: map[int][]string{}}
+	if len(g.creds.Received) > 0 {
+		stream.acked[1] = slices.Clone(g.creds.Received)
 	}
 	r := bufio.NewReader(conn)
 	if _, err := r.ReadByte(); err != nil { // version
@@ -222,38 +229,73 @@ func (g *gcm) listen(ctx context.Context, onPush func(push)) error {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	var mu sync.Mutex
-	write := func(b []byte) error {
+	send := func(tag byte, build func(last int) []byte) error {
 		mu.Lock()
 		defer mu.Unlock()
-		_, err := conn.Write(b)
+		_, err := conn.Write(mcsFrame(tag, build(stream.send())))
 		return err
 	}
 	go func() {
 		<-ctx.Done()
 		conn.Close()
 	}()
-	go g.ping(ctx, write)
+	go g.ping(ctx, send)
 	for {
 		tag, msg, err := readMCS(r)
 		if err != nil {
 			return err
 		}
+		mu.Lock()
+		confirmed := stream.receive(lastStreamID(tag, msg), persistentID(tag, msg))
+		unacked := len(stream.unacked)
+		mu.Unlock()
+		g.forget(confirmed)
 		switch tag {
 		case 0: // HeartbeatPing
-			if err := write(mcsFrame(1, nil)); err != nil {
+			if err := send(1, heartbeat); err != nil {
 				return err
 			}
 		case 8: // DataMessageStanza
 			p, _ := parsePush(msg)
 			p.Raw = msg
+			if id := persistentID(tag, msg); id != "" {
+				g.remember(id)
+			}
 			onPush(p)
+			if immediateAck(msg) || (unacked > 0 && unacked%mcsAckEvery == 0) {
+				if err := send(7, streamAck); err != nil {
+					return err
+				}
+			}
 		default:
 			slog.Debug("cloud presence: mcs frame", "tag", tag, "frame", hex.EncodeToString(msg))
 		}
 	}
 }
 
-func (g *gcm) ping(ctx context.Context, write func([]byte) error) {
+func (g *gcm) remember(id string) {
+	if slices.Contains(g.creds.Received, id) {
+		return
+	}
+	g.creds.Received = append(g.creds.Received, id)
+	if err := g.keep.Save(&g.creds); err != nil {
+		slog.Debug("cloud presence: received push id not saved", "err", err)
+	}
+}
+
+func (g *gcm) forget(ids []string) {
+	if len(ids) == 0 {
+		return
+	}
+	g.creds.Received = slices.DeleteFunc(g.creds.Received, func(id string) bool {
+		return slices.Contains(ids, id)
+	})
+	if err := g.keep.Save(&g.creds); err != nil {
+		slog.Debug("cloud presence: confirmed push ids not saved", "err", err)
+	}
+}
+
+func (g *gcm) ping(ctx context.Context, send func(byte, func(int) []byte) error) {
 	for {
 		d := time.Duration(g.heartbeat.Load())
 		if d <= 0 {
@@ -266,13 +308,13 @@ func (g *gcm) ping(ctx context.Context, write func([]byte) error) {
 			return
 		case <-t.C:
 		}
-		if write(mcsFrame(0, nil)) != nil {
+		if send(0, heartbeat) != nil {
 			return
 		}
 	}
 }
 
-func (g *gcm) login() []byte {
+func (g *gcm) login(received []string) []byte {
 	id := strconv.FormatUint(g.creds.AndroidID, 10)
 	var setting []byte
 	setting = protowire.AppendTag(setting, 1, protowire.BytesType)
@@ -294,6 +336,10 @@ func (g *gcm) login() []byte {
 	m = protowire.AppendString(m, "android-"+strconv.FormatUint(g.creds.AndroidID, 16))
 	m = protowire.AppendTag(m, 8, protowire.BytesType)
 	m = protowire.AppendBytes(m, setting)
+	for _, id := range received {
+		m = protowire.AppendTag(m, 10, protowire.BytesType)
+		m = protowire.AppendString(m, id)
+	}
 	m = protowire.AppendTag(m, 12, protowire.VarintType)
 	m = protowire.AppendVarint(m, 0)
 	m = protowire.AppendTag(m, 14, protowire.VarintType)
@@ -347,6 +393,15 @@ func parsePush(b []byte) (push, bool) {
 					p.ProtoData = dec
 				}
 			}
+			continue
+		}
+		if num == 21 && typ == protowire.BytesType {
+			data, m := protowire.ConsumeBytes(b)
+			if m < 0 {
+				return p, false
+			}
+			p.Data = data
+			b = b[m:]
 			continue
 		}
 		m := protowire.ConsumeFieldValue(num, typ, b)

@@ -66,16 +66,30 @@ type Config struct {
 	Build    string
 	Client   *http.Client
 	Volume   func() (level float64, muted bool)
+	Link     func(state string)
 }
 
 // Manager keeps the device registered with CCS and online.
 type Manager struct {
-	cfg Config
-	gcm *gcm
+	cfg   Config
+	gcm   *gcm
+	again chan struct{}
 }
 
 func New(cfg Config) *Manager {
-	return &Manager{cfg: cfg, gcm: newGCM(cfg.Keep("gcm"), cfg.Client)}
+	return &Manager{
+		cfg:   cfg,
+		gcm:   newGCM(cfg.Keep("gcm"), cfg.Client),
+		again: make(chan struct{}, 1),
+	}
+}
+
+// Reregister makes Run register again now.
+func (m *Manager) Reregister() {
+	select {
+	case m.again <- struct{}{}:
+	default:
+	}
 }
 
 // Run registers with CCS and re-registers on the cloud's interval until ctx is
@@ -96,10 +110,10 @@ func (m *Manager) Run(ctx context.Context) {
 		case err != nil:
 			slog.Warn("cloud presence: register failed", "err", err)
 			wait = retry
-		case c.Link == notLinked:
-			slog.Warn("cloud presence: the cloud says this device is not linked; registering stops")
-			return
 		default:
+			if m.cfg.Link != nil {
+				m.cfg.Link(c.Link.String())
+			}
 			m.gcm.heartbeat.Store(int64(c.Heartbeat))
 			if !holding {
 				holding = true
@@ -111,6 +125,8 @@ func (m *Manager) Run(ctx context.Context) {
 		case <-ctx.Done():
 			t.Stop()
 			return
+		case <-m.again:
+			t.Stop()
 		case <-t.C:
 		}
 	}
@@ -126,8 +142,11 @@ func (m *Manager) hold(ctx context.Context) {
 				"stanza",
 				hex.EncodeToString(p.Raw),
 			)
-			if p.Type == "GET_STATUS" {
+			switch p.Type {
+			case "GET_STATUS":
 				go m.answerStatus(ctx, p.ProtoData)
+			case "HDS_MESSAGE":
+				m.hds(p.Data)
 			}
 		})
 		if ctx.Err() != nil {
@@ -141,6 +160,26 @@ func (m *Manager) hold(ctx context.Context) {
 			return
 		case <-t.C:
 		}
+	}
+}
+
+func (m *Manager) hds(data []byte) {
+	h, ok := parseHDS(data)
+	if !ok {
+		slog.Debug("cloud presence: hds message unreadable", "data", hex.EncodeToString(data))
+		return
+	}
+	slog.Info(
+		"cloud presence: hds request",
+		"type",
+		h.Type,
+		"request",
+		h.RequestID,
+		"reply",
+		h.ReplyURL,
+	)
+	if h.Type == refreshConfig {
+		m.Reregister()
 	}
 }
 

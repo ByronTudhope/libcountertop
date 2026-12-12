@@ -54,6 +54,7 @@ type Config struct {
 	Multizone       func() bool
 	Synced          func(do func()) (stop func())
 	Credentials     func(*cast.Credentials)
+	Link            func(state string)
 	Notice          func(title, body string)
 
 	Volume      Volume
@@ -84,6 +85,7 @@ type Server struct {
 	refused *refused
 
 	keys      *keys
+	presence  *ccs.Manager
 	forecast  *forecastChain
 	groups    *groups
 	protocols []cast.Protocol
@@ -154,6 +156,22 @@ func (s *Server) Retarget() {
 	s.mu.Unlock()
 	if k != nil {
 		k.Retarget()
+	}
+}
+
+func (s *Server) link(state string) {
+	if s.config.Link != nil {
+		s.config.Link(state)
+	}
+}
+
+// Reregister makes cloud presence register again with the current forecast identity.
+func (s *Server) Reregister() {
+	s.mu.Lock()
+	p := s.presence
+	s.mu.Unlock()
+	if p != nil {
+		p.Reregister()
 	}
 }
 
@@ -295,6 +313,9 @@ func (s *Server) Up() error {
 	}
 	started := time.Now()
 	grouped := s.config.Multizone() && s.config.Forecast().URL != ""
+	if !grouped {
+		s.link("off")
+	}
 	service.Receiver.Eureka = func() cast.Eureka {
 		e := cast.NewEureka(advert.Device(), s.config.Manufacturer, s.config.Version)
 		e.Place(s.config.Address(), s.config.Timezone(), time.Since(started).Seconds())
@@ -447,7 +468,9 @@ func (s *Server) Up() error {
 			Volume: func() (float64, bool) {
 				return float64(s.config.Volume.Level()) / 100, s.config.Volume.Muted()
 			},
+			Link: s.link,
 		})
+		s.presence = presence
 		safe.Go("cast cloud presence", func() { presence.Run(ctx) })
 	}
 
@@ -585,6 +608,8 @@ func (s *Server) Down() {
 		s.stop()
 		s.stop = nil
 	}
+	s.presence = nil
+	s.link("off")
 	if s.advert != nil {
 		s.advert.Close()
 		s.advert = nil
