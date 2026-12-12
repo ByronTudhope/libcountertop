@@ -19,6 +19,7 @@ import (
 	"github.com/ygelfand/libcountertop/pkg/audio/background"
 	"github.com/ygelfand/libcountertop/pkg/audio/timed"
 	"github.com/ygelfand/libcountertop/pkg/media/cast"
+	"github.com/ygelfand/libcountertop/pkg/network/mdnswatch"
 	"github.com/ygelfand/libcountertop/pkg/runtime/safe"
 )
 
@@ -57,6 +58,7 @@ type Member struct {
 	name  string
 	cfg   Config
 	epoch time.Time
+	zone  *mdnswatch.Watcher
 
 	sending sync.Mutex
 	conn    io.Writer
@@ -87,7 +89,7 @@ func NewMember(group string, epoch time.Time, cfg Config) *Member {
 
 func (m *Member) Run(ctx context.Context) {
 	for ctx.Err() == nil {
-		at, err := FindLeader(ctx, m.group, m.cfg.Identity().UDN)
+		at, err := findLeader(ctx, m.zone, m.group, m.cfg.Identity().UDN)
 		if err == nil {
 			slog.Info("cast group following", "group", m.group, "leader", at)
 			err = m.follow(ctx, at)
@@ -101,6 +103,12 @@ func (m *Member) Run(ctx context.Context) {
 		case <-time.After(retryAfter):
 		}
 	}
+}
+
+func (m *Member) isPlaying() bool {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.playing
 }
 
 func (m *Member) Leader() (netip.Addr, bool) {

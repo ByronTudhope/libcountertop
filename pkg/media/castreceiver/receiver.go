@@ -11,6 +11,7 @@ import (
 	esphome "github.com/ygelfand/go-esphome-device"
 
 	"github.com/ygelfand/libcountertop/pkg/media/cast"
+	"github.com/ygelfand/libcountertop/pkg/media/castgroups"
 	"github.com/ygelfand/libcountertop/pkg/runtime/safe"
 	"github.com/ygelfand/libcountertop/pkg/runtime/startup"
 	setting "github.com/ygelfand/libcountertop/pkg/settings"
@@ -38,6 +39,7 @@ type Receiver struct {
 	source  *esphome.TextSensor
 	expires *esphome.Sensor
 	link    *esphome.TextSensor
+	linked  atomic.Value
 }
 
 func NewReceiver(opts ReceiverOptions) *Receiver {
@@ -88,7 +90,10 @@ func NewReceiver(opts ReceiverOptions) *Receiver {
 	}
 	server.Multizone = func() bool { return r.settings.Read().Multizone }
 	server.Credentials = r.credentials
-	server.Link = r.link.Set
+	server.Link = func(state string) {
+		r.linked.Store(state)
+		r.link.Set(state)
+	}
 	r.server = New(server)
 	return r
 }
@@ -213,6 +218,24 @@ func (r *Receiver) Close() error {
 }
 
 func (r *Receiver) SetReceiver(on bool) { r.change("receiver", setting.OnOff(on)) }
+
+func (r *Receiver) Multizone() bool { return r.settings.Read().Multizone }
+
+func (r *Receiver) SetMultizone(on bool) { r.change("multizone", setting.OnOff(on)) }
+
+// Link is the Google Home link state from the last cloud registration, or "off".
+func (r *Receiver) Link() string {
+	if s, ok := r.linked.Load().(string); ok {
+		return s
+	}
+	return "off"
+}
+
+func (r *Receiver) Groups() []castgroups.GroupState { return r.server.Groups() }
+
+func (r *Receiver) SweepGroups(ctx context.Context) bool { return r.server.SweepGroups(ctx) }
+
+func (r *Receiver) Reregister() { r.server.Reregister() }
 
 func (r *Receiver) turn(on bool) {
 	if !on {

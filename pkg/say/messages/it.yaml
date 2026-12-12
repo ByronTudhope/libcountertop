@@ -747,6 +747,23 @@ cast:
       skip: Categorie SponsorBlock di YouTube
   group:
     cast: Cast
+  groups:
+    google_home: Google Home
+    led_by: Guidato da {{.Name}}
+    link:
+      changed: Collegato, rete cambiata
+      linked: Collegato
+      not_linked: Non collegato
+      "off": Disattivato
+    none: Nessun gruppo di altoparlanti trovato
+    role:
+      leader: Leader
+      member: Membro
+      none: Non membro
+    state:
+      looking: Ricerca del gruppo
+      playing: In riproduzione
+      ready: Pronto
   refused: 'Chromecast: {{.Name}} non può essere riprodotto su questo dispositivo'
   setting:
     bundle:
@@ -1154,6 +1171,9 @@ features:
   dial:
     _: Trasmissione YouTube
     hint: YouTube, YouTube Music e YouTube TV senza Google Cast
+  groups:
+    _: Gruppi di altoparlanti
+    hint: Riproduci nei gruppi di altoparlanti di Google Home
   jellyfin:
     _: Jellyfin
     hint: Server e accesso

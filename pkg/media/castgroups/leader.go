@@ -4,23 +4,15 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"log/slog"
 	"net/netip"
 	"strconv"
 	"strings"
-	"time"
 
-	"github.com/libp2p/zeroconf/v2"
-
-	"github.com/ygelfand/libcountertop/pkg/media/cast"
 	"github.com/ygelfand/libcountertop/pkg/network/mdnsresolve"
-	"github.com/ygelfand/libcountertop/pkg/runtime/safe"
+	"github.com/ygelfand/libcountertop/pkg/network/mdnswatch"
 )
 
-const (
-	actingLeader = 1
-	leaderLookup = 3 * time.Second
-)
+const actingLeader = 1
 
 var ErrNoLeader = errors.New("castgroups: no device is leading the group")
 
@@ -52,76 +44,66 @@ func zoneGroups(text []string) map[string]int {
 	return groups
 }
 
+func zoneDevices(entries []mdnswatch.Entry) []zoneDevice {
+	out := make([]zoneDevice, 0, len(entries))
+	for _, e := range entries {
+		out = append(out, zoneDevice{
+			instance: e.Instance,
+			host:     e.Host,
+			addrs:    e.Addrs,
+			port:     e.Port,
+			groups:   zoneGroups(e.Text),
+		})
+	}
+	return out
+}
+
 func leaderOf(devices []zoneDevice, group, self string) (netip.AddrPort, bool) {
+	_, at, ok := leading(devices, group, self)
+	return at, ok
+}
+
+func leading(devices []zoneDevice, group, self string) (zoneDevice, netip.AddrPort, bool) {
 	for _, d := range devices {
 		if d.instance == self || d.groups[group]&actingLeader == 0 {
 			continue
 		}
 		for _, a := range d.addrs {
 			if a.Is4() {
-				return netip.AddrPortFrom(a, uint16(d.port)), true
+				return d, netip.AddrPortFrom(a, uint16(d.port)), true
 			}
 		}
 		if len(d.addrs) > 0 {
-			return netip.AddrPortFrom(d.addrs[0], uint16(d.port)), true
+			return d, netip.AddrPortFrom(d.addrs[0], uint16(d.port)), true
 		}
 	}
-	return netip.AddrPort{}, false
+	return zoneDevice{}, netip.AddrPort{}, false
 }
 
-func FindLeader(parent context.Context, group, self string) (netip.AddrPort, error) {
-	ctx, cancel := context.WithTimeout(parent, leaderLookup)
-	defer cancel()
-	entries := make(chan *zeroconf.ServiceEntry, 16)
-	done := make(chan struct{})
-	safe.Go("cast zone browse", func() {
-		defer close(done)
-		if err := zeroconf.Browse(ctx, cast.ZoneServiceType, "local.", entries); err != nil {
-			slog.Debug("cast zone browse", "err", err)
-		}
-	})
-	var seen []zoneDevice
-	for {
-		select {
-		case <-done:
-			return netip.AddrPort{}, fmt.Errorf(
-				"%w %s (%d devices seen)",
-				ErrNoLeader,
-				group,
-				len(seen),
-			)
-		case e, ok := <-entries:
-			if !ok {
-				<-done
-				return netip.AddrPort{}, fmt.Errorf(
-					"%w %s (%d devices seen)",
-					ErrNoLeader,
-					group,
-					len(seen),
-				)
-			}
-			d := zoneDevice{
-				instance: e.Instance,
-				host:     e.HostName,
-				port:     e.Port,
-				groups:   zoneGroups(e.Text),
-			}
-			for _, ip := range append(e.AddrIPv4, e.AddrIPv6...) {
-				if a, ok := netip.AddrFromSlice(ip); ok {
-					d.addrs = append(d.addrs, a.Unmap())
-				}
-			}
-			seen = append(seen, d)
-			if at, ok := leaderOf([]zoneDevice{d}, group, self); ok {
-				cancel()
-				<-done
-				if !at.Addr().Is4() {
-					if a4, ok := mdnsresolve.IPv4(parent, d.host); ok {
-						at = netip.AddrPortFrom(a4, at.Port())
-					}
-				}
-				return at, nil
-			}
+func findLeader(
+	ctx context.Context,
+	zone *mdnswatch.Watcher,
+	group, self string,
+) (netip.AddrPort, error) {
+	devices := zoneDevices(zone.Recent())
+	d, at, ok := leading(devices, group, self)
+	if !ok {
+		zone.Sweep(ctx)
+		devices = zoneDevices(zone.Recent())
+		d, at, ok = leading(devices, group, self)
+	}
+	if !ok {
+		return netip.AddrPort{}, fmt.Errorf(
+			"%w %s (%d devices seen)",
+			ErrNoLeader,
+			group,
+			len(devices),
+		)
+	}
+	if !at.Addr().Is4() {
+		if a4, ok := mdnsresolve.IPv4(ctx, d.host); ok {
+			at = netip.AddrPortFrom(a4, at.Port())
 		}
 	}
+	return at, nil
 }

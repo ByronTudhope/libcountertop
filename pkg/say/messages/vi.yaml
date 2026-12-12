@@ -747,6 +747,23 @@ cast:
       skip: Danh mục YouTube SponsorBlock
   group:
     cast: Cast
+  groups:
+    google_home: Google Home
+    led_by: Do {{.Name}} dẫn
+    link:
+      changed: Đã liên kết, mạng đã đổi
+      linked: Đã liên kết
+      not_linked: Chưa liên kết
+      "off": Tắt
+    none: Không tìm thấy nhóm loa
+    role:
+      leader: Loa chính
+      member: Thành viên
+      none: Không phải thành viên
+    state:
+      looking: Đang tìm nhóm
+      playing: Đang phát
+      ready: Sẵn sàng
   refused: 'Chromecast: {{.Name}} không thể phát trên thiết bị này'
   setting:
     bundle:
@@ -1154,6 +1171,9 @@ features:
   dial:
     _: Truyền YouTube
     hint: YouTube, YouTube Music và YouTube TV không cần Google Cast
+  groups:
+    _: Nhóm loa
+    hint: Phát trong nhóm loa Google Home
   jellyfin:
     _: Jellyfin
     hint: Máy chủ và đăng nhập

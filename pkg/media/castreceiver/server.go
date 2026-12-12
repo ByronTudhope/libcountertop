@@ -86,6 +86,7 @@ type Server struct {
 
 	keys      *keys
 	presence  *ccs.Manager
+	followed  *castgroups.Groups
 	forecast  *forecastChain
 	groups    *groups
 	protocols []cast.Protocol
@@ -163,6 +164,29 @@ func (s *Server) link(state string) {
 	if s.config.Link != nil {
 		s.config.Link(state)
 	}
+}
+
+// Groups lists the speaker groups on the network and this device's place in each.
+func (s *Server) Groups() []castgroups.GroupState {
+	s.mu.Lock()
+	g := s.followed
+	s.mu.Unlock()
+	if g == nil {
+		return nil
+	}
+	return g.States()
+}
+
+// SweepGroups browses for speaker groups now, and reports whether groups are being followed.
+func (s *Server) SweepGroups(ctx context.Context) bool {
+	s.mu.Lock()
+	g := s.followed
+	s.mu.Unlock()
+	if g == nil {
+		return false
+	}
+	g.Sweep(ctx)
+	return true
 }
 
 // Reregister makes cloud presence register again with the current forecast identity.
@@ -334,6 +358,7 @@ func (s *Server) Up() error {
 	var following *castgroups.Groups
 	if grouped {
 		following = s.following(device)
+		s.followed = following
 		following.Follow(s.groups.all())
 		service.Receiver.JoinGroup = func(g cast.MultizoneGroup) error {
 			err := s.groups.join(g)
@@ -609,6 +634,7 @@ func (s *Server) Down() {
 		s.stop = nil
 	}
 	s.presence = nil
+	s.followed = nil
 	s.link("off")
 	if s.advert != nil {
 		s.advert.Close()

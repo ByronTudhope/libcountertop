@@ -750,6 +750,23 @@ cast:
       skip: YouTube SponsorBlock categories
   group:
     cast: Cast
+  groups:
+    google_home: Google Home
+    led_by: Led by {{.Name}}
+    link:
+      changed: Linked, network changed
+      linked: Linked
+      not_linked: Not linked
+      "off": "Off"
+    none: No speaker groups found
+    role:
+      leader: Leader
+      member: Member
+      none: Not a member
+    state:
+      looking: Looking for the group
+      playing: Playing
+      ready: Ready
   refused: 'Chromecast: {{.Name}} can''t play on this device'
   setting:
     bundle:
@@ -1160,6 +1177,9 @@ features:
   dial:
     _: YouTube casting
     hint: YouTube, YouTube Music and YouTube TV without Google Cast
+  groups:
+    _: Speaker groups
+    hint: Play in Google Home speaker groups
   jellyfin:
     _: Jellyfin
     hint: Server and sign-in

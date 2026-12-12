@@ -747,6 +747,23 @@ cast:
       skip: YouTube SponsorBlock-categorieën
   group:
     cast: Cast
+  groups:
+    google_home: Google Home
+    led_by: Geleid door {{.Name}}
+    link:
+      changed: Gekoppeld, netwerk gewijzigd
+      linked: Gekoppeld
+      not_linked: Niet gekoppeld
+      "off": Uit
+    none: Geen speakergroepen gevonden
+    role:
+      leader: Leider
+      member: Lid
+      none: Geen lid
+    state:
+      looking: Groep zoeken
+      playing: Speelt af
+      ready: Klaar
   refused: 'Chromecast: {{.Name}} kan niet op dit apparaat afspelen'
   setting:
     bundle:
@@ -1154,6 +1171,9 @@ features:
   dial:
     _: YouTube-casten
     hint: YouTube, YouTube Music en YouTube TV zonder Google Cast
+  groups:
+    _: Speakergroepen
+    hint: Afspelen in Google Home-speakergroepen
   jellyfin:
     _: Jellyfin
     hint: Server en aanmelding

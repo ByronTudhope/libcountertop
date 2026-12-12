@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/ygelfand/libcountertop/pkg/media/cast"
+	"github.com/ygelfand/libcountertop/pkg/network/mdnswatch"
 	"github.com/ygelfand/libcountertop/pkg/runtime/safe"
 )
 
@@ -24,8 +25,10 @@ type running struct {
 }
 
 type Groups struct {
-	cfg   Config
-	epoch time.Time
+	cfg     Config
+	epoch   time.Time
+	zone    *mdnswatch.Watcher
+	devices *mdnswatch.Watcher
 
 	mu      sync.Mutex
 	ctx     context.Context
@@ -38,6 +41,8 @@ func NewGroups(cfg Config) *Groups {
 	return &Groups{
 		cfg:     cfg,
 		epoch:   time.Now(),
+		zone:    mdnswatch.New(cast.ZoneServiceType),
+		devices: mdnswatch.New(cast.ServiceType),
 		members: map[string]running{},
 		sources: map[netip.Addr]*Member{},
 	}
@@ -76,6 +81,7 @@ func (g *Groups) apply() {
 		ctx, cancel := context.WithCancel(g.ctx)
 		m := NewMember(w.UUID, g.epoch, g.cfg)
 		m.name = w.Name
+		m.zone = g.zone
 		g.members[w.UUID] = running{m: m, cancel: cancel}
 		safe.Go("cast group "+w.UUID, func() { m.Run(ctx) })
 	}
@@ -164,6 +170,8 @@ func (g *Groups) Run(ctx context.Context) error {
 		_ = conn.Close()
 		return fmt.Errorf("castgroups: listening for time sync: %w", err)
 	}
+	safe.Go("cast zone watch", func() { _ = g.zone.Run(ctx) })
+	safe.Go("cast device watch", func() { _ = g.devices.Run(ctx) })
 	g.mu.Lock()
 	g.ctx = ctx
 	g.apply()
