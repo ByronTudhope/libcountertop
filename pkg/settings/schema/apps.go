@@ -35,8 +35,9 @@ func (s AppIcons) Label() string { return say.T("apps.icons." + string(s)) }
 // AppGroup is a section of the Apps screen. A built-in one with no Name keeps its
 // translated name.
 type AppGroup struct {
-	ID   string `json:"id"`
-	Name string `json:"name,omitempty"`
+	ID    string `json:"id"`
+	Name  string `json:"name,omitempty"`
+	Color string `json:"color,omitempty"`
 }
 
 const (

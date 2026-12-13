@@ -8,11 +8,11 @@ import (
 )
 
 type shelves struct {
-	ids, names []string
-	refuse     bool
+	ids, names, colors []string
+	refuse             bool
 }
 
-func (s *shelves) GroupList() (ids, names, labels []string) {
+func (s *shelves) GroupList() (ids, names, labels, colors []string) {
 	labels = make([]string, len(s.ids))
 	for i, id := range s.ids {
 		labels[i] = id
@@ -20,7 +20,11 @@ func (s *shelves) GroupList() (ids, names, labels []string) {
 			labels[i] = s.names[i]
 		}
 	}
-	return s.ids, s.names, labels
+	colors = s.colors
+	if colors == nil {
+		colors = make([]string, len(s.ids))
+	}
+	return s.ids, s.names, labels, colors
 }
 
 func (s *shelves) AppList() (ids, labels, glyphs, svgs, owns []string) {
@@ -40,15 +44,19 @@ func (s *shelves) AppList() (ids, labels, glyphs, svgs, owns []string) {
 func (s *shelves) IconFont() []byte { return []byte("font") }
 
 func (s *shelves) ResetGroups() error {
-	s.ids, s.names = []string{"home"}, []string{""}
+	s.ids, s.names, s.colors = []string{"home"}, []string{""}, []string{""}
 	return nil
 }
 
-func (s *shelves) SetGroups(ids, names []string) error {
+func (s *shelves) GroupPalette() (names, colors []string) {
+	return []string{"accent", "muted"}, []string{"#36b6d6", "#7d9aa8"}
+}
+
+func (s *shelves) SetGroups(ids, names, colors []string) error {
 	if s.refuse {
 		return errors.New("apps: keep at least one section")
 	}
-	s.ids, s.names = ids, names
+	s.ids, s.names, s.colors = ids, names, colors
 	return nil
 }
 
@@ -73,14 +81,18 @@ func TestTheWebPageEditsAppGroups(t *testing.T) {
 	pass := settings.v.Password
 
 	w := controlRequest(a, http.MethodGet, "/appgroups", "", nil, pass)
-	var got struct{ Groups []appGroup }
+	var got struct {
+		Groups  []appGroup
+		Palette []namedColor
+	}
 	if w.Code != http.StatusOK || json.NewDecoder(w.Body).Decode(&got) != nil ||
 		len(got.Groups) != 2 ||
-		got.Groups[0].Label != "home" {
+		got.Groups[0].Label != "home" ||
+		len(got.Palette) != 2 || got.Palette[0] != (namedColor{"accent", "#36b6d6"}) {
 		t.Fatalf("groups = %d %+v", w.Code, got)
 	}
 
-	body := `{"groups":[{"id":"watch"},{"id":"home","name":"House"},{"name":"Kitchen"}]}`
+	body := `{"groups":[{"id":"watch"},{"id":"home","name":"House","color":"#336699"},{"name":"Kitchen","color":"accent"}]}`
 	if w := controlRequest(
 		a,
 		http.MethodPut,
@@ -92,8 +104,8 @@ func TestTheWebPageEditsAppGroups(t *testing.T) {
 		t.Fatalf("saving = %d: %s", w.Code, w.Body.String())
 	}
 	if len(s.ids) != 3 || s.ids[0] != "watch" || s.names[1] != "House" || s.ids[2] != "" ||
-		s.names[2] != "Kitchen" {
-		t.Errorf("saved %v %v", s.ids, s.names)
+		s.names[2] != "Kitchen" || s.colors[0] != "" || s.colors[1] != "#336699" || s.colors[2] != "accent" {
+		t.Errorf("saved %v %v %v", s.ids, s.names, s.colors)
 	}
 
 	s.refuse = true

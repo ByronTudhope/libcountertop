@@ -38,6 +38,7 @@ func (a App) Label() string {
 
 type Options struct {
 	Settings storage.Section[schema.Apps]
+	Screen   storage.Section[schema.Screen]
 	DeviceID uint32
 	Shell    *shell.Shell
 	Wake     func()

@@ -8,6 +8,7 @@ import (
 
 	"github.com/ygelfand/libcountertop/pkg/display/icons"
 	"github.com/ygelfand/libcountertop/pkg/display/theme"
+	"github.com/ygelfand/libcountertop/pkg/display/widgets"
 	"github.com/ygelfand/libcountertop/pkg/say"
 	"github.com/ygelfand/libcountertop/pkg/settings/schema"
 )
@@ -28,6 +29,14 @@ const (
 // Sections are the built-in sections, in the order the screen starts with.
 var Sections = []Section{
 	SectionHome, SectionEveryday, SectionListen, SectionWatch, SectionMore,
+}
+
+var defaultGroups = []schema.AppGroup{
+	{ID: string(SectionHome), Color: "accent"},
+	{ID: string(SectionEveryday), Color: "warning"},
+	{ID: string(SectionListen), Color: "accent2"},
+	{ID: string(SectionWatch), Color: "danger"},
+	{ID: string(SectionMore), Color: "muted"},
 }
 
 const (
@@ -78,11 +87,7 @@ func groups(c schema.Apps) []schema.AppGroup {
 	if len(c.Groups) > 0 {
 		return c.Groups
 	}
-	out := make([]schema.AppGroup, len(Sections))
-	for i, s := range Sections {
-		out[i] = schema.AppGroup{ID: string(s)}
-	}
-	return out
+	return slices.Clone(defaultGroups)
 }
 
 func has(gs []schema.AppGroup, id Section) bool {
@@ -115,22 +120,30 @@ func label(g schema.AppGroup) string {
 	return g.ID
 }
 
-// tint is a section's colour: a built-in one keeps its own, others take the theme's in turn.
-func tint(pal theme.Theme, id Section, at int) theme.Color {
-	switch id {
-	case SectionHome:
-		return pal.Accent
-	case SectionEveryday:
-		return pal.Warning
-	case SectionListen:
-		return pal.Accent2
-	case SectionWatch:
-		return pal.Danger
-	case SectionMore:
-		return pal.Muted
+// tint is a section's color: a theme color by name, a #rrggbb, else the theme's in turn.
+func tint(pal theme.Theme, g schema.AppGroup, at int) theme.Color {
+	if c, ok := pal.Named(g.Color); ok {
+		return c
+	}
+	if c, ok := theme.ParseColor(g.Color); ok {
+		return c
 	}
 	cycle := []theme.Color{pal.Accent, pal.Accent2, pal.Success, pal.Warning, pal.Danger}
 	return cycle[at%len(cycle)]
+}
+
+func fitColor(s string) (string, error) {
+	c := strings.ToLower(strings.TrimSpace(s))
+	if c == "" || slices.Contains(theme.NamedColors, c) {
+		return c, nil
+	}
+	if _, ok := theme.ParseColor(c); !ok {
+		return "", fmt.Errorf("color %q is not a theme color or #rrggbb", s)
+	}
+	if !strings.HasPrefix(c, "#") {
+		c = "#" + c
+	}
+	return c, nil
 }
 
 // grouped splits the app list into its sections, each in app order; empty ones are left out.
@@ -171,9 +184,10 @@ func moveWithin(list []App, group []App, from, to int, sectionOf func(App) Secti
 
 // fitGroups checks an edited list of sections: names trimmed, new ones given IDs, at
 // least one kept. The built-in list, unrenamed, comes back as nil: the default.
-func fitGroups(ids, names []string) ([]schema.AppGroup, error) {
-	if len(ids) != len(names) {
-		return nil, fmt.Errorf("apps: %d section IDs for %d names", len(ids), len(names))
+func fitGroups(ids, names, colors []string) ([]schema.AppGroup, error) {
+	if len(ids) != len(names) || len(ids) != len(colors) {
+		return nil, fmt.Errorf(
+			"apps: %d section IDs for %d names and %d colors", len(ids), len(names), len(colors))
 	}
 	if len(ids) == 0 {
 		return nil, fmt.Errorf("apps: keep at least one section")
@@ -210,11 +224,13 @@ func fitGroups(ids, names []string) ([]schema.AppGroup, error) {
 		if name == "" && !catalogued(id) {
 			return nil, fmt.Errorf("apps: section %q needs a name", id)
 		}
-		out[i] = schema.AppGroup{ID: id, Name: name}
+		color, err := fitColor(colors[i])
+		if err != nil {
+			return nil, fmt.Errorf("apps: section %q: %w", id, err)
+		}
+		out[i] = schema.AppGroup{ID: id, Name: name, Color: color}
 	}
-	if slices.EqualFunc(out, Sections, func(g schema.AppGroup, s Section) bool {
-		return g.ID == string(s) && g.Name == ""
-	}) {
+	if slices.Equal(out, defaultGroups) {
 		return nil, nil
 	}
 	return out, nil
@@ -227,18 +243,19 @@ func (a *Apps) sectionOf(app App) Section {
 }
 
 // GroupList is the Apps screen's sections now, for the web page's group editor.
-func (a *Apps) GroupList() (ids, names, labels []string) {
+func (a *Apps) GroupList() (ids, names, labels, colors []string) {
 	for _, g := range groups(a.options.Settings.Read()) {
 		ids = append(ids, g.ID)
 		names = append(names, g.Name)
 		labels = append(labels, label(g))
+		colors = append(colors, g.Color)
 	}
-	return ids, names, labels
+	return ids, names, labels, colors
 }
 
 // SetGroups replaces the sections. Apps moved into one that is gone go back to their own.
-func (a *Apps) SetGroups(ids, names []string) error {
-	gs, err := fitGroups(ids, names)
+func (a *Apps) SetGroups(ids, names, colors []string) error {
+	gs, err := fitGroups(ids, names, colors)
 	if err != nil {
 		return err
 	}
@@ -259,13 +276,25 @@ func (a *Apps) SetGroups(ids, names []string) error {
 	return nil
 }
 
-// ResetGroups goes back to the built-in sections, unrenamed.
-func (a *Apps) ResetGroups() error {
-	ids := make([]string, len(Sections))
-	for i, sec := range Sections {
-		ids[i] = string(sec)
+// GroupPalette is each theme color a section can name, as the panel's theme draws it now.
+func (a *Apps) GroupPalette() (names, colors []string) {
+	pal := widgets.Palette(a.options.Screen.Read())
+	for _, name := range theme.NamedColors {
+		c, _ := pal.Named(name)
+		names = append(names, name)
+		colors = append(colors, c.String())
 	}
-	return a.SetGroups(ids, make([]string, len(ids)))
+	return names, colors
+}
+
+// ResetGroups goes back to the built-in sections, unrenamed, in their own colors.
+func (a *Apps) ResetGroups() error {
+	ids := make([]string, len(defaultGroups))
+	colors := make([]string, len(defaultGroups))
+	for i, g := range defaultGroups {
+		ids[i], colors[i] = g.ID, g.Color
+	}
+	return a.SetGroups(ids, make([]string, len(ids)), colors)
 }
 
 // AppList is every app, in app order, with its usual section, for the web page's preview.

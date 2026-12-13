@@ -4,6 +4,7 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/ygelfand/libcountertop/pkg/display/theme"
 	"github.com/ygelfand/libcountertop/pkg/settings/schema"
 )
 
@@ -105,13 +106,24 @@ func TestSectionsShowInOrderAndEmptyOnesHide(t *testing.T) {
 
 func TestTheBuiltInSectionsAreTheDefault(t *testing.T) {
 	ids := make([]string, len(Sections))
-	names := make([]string, len(Sections))
 	for i, sec := range Sections {
 		ids[i] = string(sec)
 	}
-	gs, err := fitGroups(ids, names)
+	gs, err := fitGroups(
+		ids,
+		make([]string, len(ids)),
+		[]string{"accent", "warning", "accent2", "danger", "muted"},
+	)
 	if err != nil || gs != nil {
 		t.Errorf("the built-in sections saved as %v, %v; want nothing: the default", gs, err)
+	}
+	if got := groups(schema.Apps{}); !slices.Equal(got, defaultGroups) {
+		t.Errorf("nothing saved shows %v", got)
+	}
+	for i, g := range defaultGroups {
+		if g.ID != string(Sections[i]) {
+			t.Errorf("default group %d is %s, want %s", i, g.ID, Sections[i])
+		}
 	}
 }
 
@@ -119,6 +131,7 @@ func TestSectionsCanBeRenamedReorderedAddedAndRemoved(t *testing.T) {
 	gs, err := fitGroups(
 		[]string{"watch", "home", "", ""},
 		[]string{"", " House ", "Kitchen", "Kids"},
+		[]string{"", "", "", ""},
 	)
 	if err != nil {
 		t.Fatal(err)
@@ -138,14 +151,18 @@ func TestSectionsCanBeRenamedReorderedAddedAndRemoved(t *testing.T) {
 }
 
 func TestBadSectionListsAreRefused(t *testing.T) {
-	for what, c := range map[string][2][]string{
-		"no sections":        {{}, {}},
-		"a section twice":    {{"home", "home"}, {"", ""}},
-		"a new one unnamed":  {{"home", ""}, {"", " "}},
-		"a custom unnamed":   {{"group7"}, {""}},
-		"lengths that clash": {{"home"}, {"", ""}},
+	for what, c := range map[string][3][]string{
+		"no sections":         {{}, {}, {}},
+		"a section twice":     {{"home", "home"}, {"", ""}, {"", ""}},
+		"a new one unnamed":   {{"home", ""}, {"", " "}, {"", ""}},
+		"a custom unnamed":    {{"group7"}, {""}, {""}},
+		"lengths that clash":  {{"home"}, {"", ""}, {""}},
+		"colors that clash":   {{"home"}, {""}, {"", ""}},
+		"a color not #rrggbb": {{"home"}, {""}, {"blue"}},
+		"a theme color typo":  {{"home"}, {""}, {"accent3"}},
+		"a short hex color":   {{"home"}, {""}, {"#abc"}},
 	} {
-		if _, err := fitGroups(c[0], c[1]); err == nil {
+		if _, err := fitGroups(c[0], c[1], c[2]); err == nil {
 			t.Errorf("%s was taken", what)
 		}
 	}
@@ -167,7 +184,11 @@ func TestAnAppAlwaysFindsASection(t *testing.T) {
 
 func TestRemovingASectionForgetsMovesIntoIt(t *testing.T) {
 	a, st, _ := rig(t)
-	if err := a.SetGroups([]string{"listen", "talk", ""}, []string{"", "", "Kitchen"}); err != nil {
+	if err := a.SetGroups(
+		[]string{"listen", "talk", ""},
+		[]string{"", "", "Kitchen"},
+		[]string{"", "", ""},
+	); err != nil {
 		t.Fatal(err)
 	}
 	if err := a.SectionSettings().Change(schema.AppPlayer, "group1"); err != nil {
@@ -176,7 +197,11 @@ func TestRemovingASectionForgetsMovesIntoIt(t *testing.T) {
 	if got := a.sectionOf(named(schema.AppPlayer)); got != "group1" {
 		t.Fatalf("the player is in %s, want the new group", got)
 	}
-	if err := a.SetGroups([]string{"listen", "talk"}, []string{"", ""}); err != nil {
+	if err := a.SetGroups(
+		[]string{"listen", "talk"},
+		[]string{"", ""},
+		[]string{"", ""},
+	); err != nil {
 		t.Fatal(err)
 	}
 	if st.Get().Sections != nil {
@@ -185,7 +210,7 @@ func TestRemovingASectionForgetsMovesIntoIt(t *testing.T) {
 	if got := a.sectionOf(named(schema.AppPlayer)); got != SectionListen {
 		t.Errorf("the player went to %s, want back to listen", got)
 	}
-	ids, _, labels := a.GroupList()
+	ids, _, labels, _ := a.GroupList()
 	if !slices.Equal(ids, []string{"listen", "talk"}) || labels[0] != "Listen" {
 		t.Errorf("groups now %v %v", ids, labels)
 	}
@@ -193,7 +218,7 @@ func TestRemovingASectionForgetsMovesIntoIt(t *testing.T) {
 
 func TestResetBringsBackTheBuiltInSections(t *testing.T) {
 	a, st, _ := rig(t)
-	if err := a.SetGroups([]string{""}, []string{"Everything"}); err != nil {
+	if err := a.SetGroups([]string{""}, []string{"Everything"}, []string{""}); err != nil {
 		t.Fatal(err)
 	}
 	if err := a.ResetGroups(); err != nil {
@@ -221,7 +246,7 @@ func TestTalkIsNoLongerBuiltInButAListSavedWithItStillReads(t *testing.T) {
 	if slices.Contains(Sections, Section("talk")) {
 		t.Error("talk is still a built-in section")
 	}
-	gs, err := fitGroups([]string{"home", "talk"}, []string{"", ""})
+	gs, err := fitGroups([]string{"home", "talk"}, []string{"", ""}, []string{"", ""})
 	if err != nil {
 		t.Fatalf("a list saved with talk is refused: %v", err)
 	}
@@ -241,5 +266,65 @@ func TestThePreviewGetsEachAppsGlyph(t *testing.T) {
 	}
 	if len(a.IconFont()) == 0 {
 		t.Error("no icon font")
+	}
+}
+
+func TestASectionKeepsTheColorItWasGiven(t *testing.T) {
+	gs, err := fitGroups(
+		[]string{"home", "watch", ""},
+		[]string{"", "", "Kitchen"},
+		[]string{" #AA3366 ", "", "336699"},
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if gs == nil || gs[0].Color != "#aa3366" || gs[1].Color != "" || gs[2].Color != "#336699" {
+		t.Errorf("colors saved as %+v", gs)
+	}
+	gs, err = fitGroups([]string{"home"}, []string{""}, []string{" Accent2 "})
+	if err != nil || gs[0].Color != "accent2" {
+		t.Errorf("colors saved as %+v", gs)
+	}
+}
+
+func TestAColoredBuiltInListIsNoLongerTheDefault(t *testing.T) {
+	ids := make([]string, len(Sections))
+	colors := []string{"#112233", "warning", "accent2", "danger", "muted"}
+	for i, sec := range Sections {
+		ids[i] = string(sec)
+	}
+	gs, err := fitGroups(ids, make([]string, len(ids)), colors)
+	if err != nil || gs == nil || gs[0].Color != "#112233" {
+		t.Errorf("the built-in sections with a color saved as %v, %v", gs, err)
+	}
+}
+
+func TestASectionTakesItsThemeColorOrItsOwn(t *testing.T) {
+	ocean, _ := theme.ByName("Ocean")
+	plum, _ := theme.ByName("Plum")
+	own, _ := theme.ParseColor("#112233")
+	home := schema.AppGroup{ID: "home", Color: "warning"}
+
+	if got := tint(ocean, home, 0); got != ocean.Warning {
+		t.Errorf("home in Ocean = %v, want its warning %v", got, ocean.Warning)
+	}
+	if got := tint(plum, home, 0); got != plum.Warning {
+		t.Errorf("home in Plum = %v, want its warning %v", got, plum.Warning)
+	}
+	if got := tint(plum, schema.AppGroup{ID: "home", Color: "#112233"}, 0); got != own {
+		t.Errorf("home with its own color = %v, want %v", got, own)
+	}
+	if got := tint(ocean, schema.AppGroup{ID: "group1"}, 1); got != ocean.Accent2 {
+		t.Errorf("a section with no color = %v, want the theme's in turn %v", got, ocean.Accent2)
+	}
+}
+
+func TestThePaletteIsThePanelsTheme(t *testing.T) {
+	a, _, _ := rig(t)
+	names, colors := a.GroupPalette()
+	pal := theme.Default()
+	if !slices.Equal(names, theme.NamedColors) || len(colors) != len(names) ||
+		colors[0] != pal.Accent.String() {
+		t.Errorf("palette %v %v", names, colors)
 	}
 }

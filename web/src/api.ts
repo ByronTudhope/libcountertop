@@ -74,7 +74,8 @@ export type FirmwareState = {
   installing?: { version: string; at: number };
 };
 
-export type AppGroup = { id: string; name?: string; label: string };
+export type AppGroup = { id: string; name?: string; label: string; color?: string };
+export type NamedColor = { name: string; color: string };
 // GroupedApp's icon is a glyph of the device's icon font, or an SVG.
 export type GroupedApp = { id: string; label: string; glyph?: string; svg?: string; own: string };
 
@@ -287,8 +288,8 @@ export const api = {
       body: JSON.stringify({ enabled }),
     }),
   deleteAlarm: (id: string) => call<void>(`/alarms/${id}`, { method: "DELETE" }),
-  appGroups: () => call<{ groups: AppGroup[]; apps: GroupedApp[] }>("/appgroups"),
-  setAppGroups: (groups: { id: string; name: string }[]) =>
+  appGroups: () => call<{ groups: AppGroup[]; apps: GroupedApp[]; palette: NamedColor[] }>("/appgroups"),
+  setAppGroups: (groups: { id: string; name: string; color: string }[]) =>
     call<void>("/appgroups", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ groups }) }),
   resetAppGroups: () => call<void>("/appgroups", { method: "DELETE" }),
   timers: () => call<TimersView>("/timers/"),

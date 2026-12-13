@@ -10,8 +10,9 @@ const groupsBodyMost = 8 << 10
 
 // AppGroups is the Apps screen's sections, for the web page's group editor.
 type AppGroups interface {
-	GroupList() (ids, names, labels []string)
-	SetGroups(ids, names []string) error
+	GroupList() (ids, names, labels, colors []string)
+	GroupPalette() (names, colors []string)
+	SetGroups(ids, names, colors []string) error
 	ResetGroups() error
 	// AppList is every app with its icon and usual section, for the previews: the icon
 	// is a glyph of IconFont, or an SVG.
@@ -31,6 +32,12 @@ type appGroup struct {
 	ID    string `json:"id"`
 	Name  string `json:"name,omitempty"`
 	Label string `json:"label,omitempty"`
+	Color string `json:"color,omitempty"`
+}
+
+type namedColor struct {
+	Name  string `json:"name"`
+	Color string `json:"color"`
 }
 
 func (a *API) appGroups(w http.ResponseWriter, r *http.Request) {
@@ -38,10 +45,10 @@ func (a *API) appGroups(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
-	ids, names, labels := a.o.AppGroups.GroupList()
+	ids, names, labels, colors := a.o.AppGroups.GroupList()
 	out := make([]appGroup, len(ids))
 	for i := range ids {
-		out[i] = appGroup{ID: ids[i], Name: names[i], Label: labels[i]}
+		out[i] = appGroup{ID: ids[i], Name: names[i], Label: labels[i], Color: colors[i]}
 	}
 	ids, labels, glyphs, svgs, owns := a.o.AppGroups.AppList()
 	list := make([]groupedApp, len(ids))
@@ -54,10 +61,16 @@ func (a *API) appGroups(w http.ResponseWriter, r *http.Request) {
 			Own:   owns[i],
 		}
 	}
+	names, colors = a.o.AppGroups.GroupPalette()
+	palette := make([]namedColor, len(names))
+	for i := range names {
+		palette[i] = namedColor{Name: names[i], Color: colors[i]}
+	}
 	reply(w, struct {
-		Groups []appGroup   `json:"groups"`
-		Apps   []groupedApp `json:"apps"`
-	}{out, list})
+		Groups  []appGroup   `json:"groups"`
+		Apps    []groupedApp `json:"apps"`
+		Palette []namedColor `json:"palette"`
+	}{out, list, palette})
 }
 
 func (a *API) setAppGroups(w http.ResponseWriter, r *http.Request) {
@@ -74,10 +87,11 @@ func (a *API) setAppGroups(w http.ResponseWriter, r *http.Request) {
 	}
 	ids := make([]string, len(body.Groups))
 	names := make([]string, len(body.Groups))
+	colors := make([]string, len(body.Groups))
 	for i, g := range body.Groups {
-		ids[i], names[i] = g.ID, g.Name
+		ids[i], names[i], colors[i] = g.ID, g.Name, g.Color
 	}
-	if err := a.o.AppGroups.SetGroups(ids, names); err != nil {
+	if err := a.o.AppGroups.SetGroups(ids, names, colors); err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}

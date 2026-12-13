@@ -1,6 +1,6 @@
 import { Fragment, useCallback, useEffect, useState } from "react";
 import { Divider, Group, Paper, Stack, Tabs, ThemeIcon, Title } from "@mantine/core";
-import { api, type AppGroup, type Field, type GroupedApp } from "./api";
+import { api, type AppGroup, type Field, type GroupedApp, type NamedColor } from "./api";
 import { edited, GroupsEditor } from "./AppGroups";
 import { AppsPreview } from "./AppsPreview";
 import { DockEditor } from "./DockEditor";
@@ -38,6 +38,7 @@ export function Launcher({ section, focus, change, dock, onSaved }: Props) {
   const [saved, setSaved] = useState<AppGroup[]>([]);
   const [list, setList] = useState<AppGroup[]>([]);
   const [apps, setApps] = useState<GroupedApp[]>([]);
+  const [palette, setPalette] = useState<NamedColor[]>([]);
   const [busy, setBusy] = useState(false);
   const [tab, setTab] = useState("launcher");
 
@@ -47,6 +48,7 @@ export function Launcher({ section, focus, change, dock, onSaved }: Props) {
         setSaved(r.groups);
         setList(r.groups);
         setApps(r.apps ?? []);
+        setPalette(r.palette ?? []);
       },
       (e: Error) => notifications.error(e.message),
     );
@@ -89,9 +91,12 @@ export function Launcher({ section, focus, change, dock, onSaved }: Props) {
             <GroupsEditor
               list={list}
               setList={setList}
+              palette={palette}
               changed={edited(saved, list)}
               busy={busy}
-              onSave={() => done(api.setAppGroups(list.map((g) => ({ id: g.id, name: g.name ?? "" }))))}
+              onSave={() =>
+                done(api.setAppGroups(list.map((g) => ({ id: g.id, name: g.name ?? "", color: g.color ?? "" }))))
+              }
               onReset={() => done(api.resetAppGroups())}
             />
             {rows.length > 0 && (

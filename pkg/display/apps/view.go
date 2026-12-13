@@ -182,7 +182,7 @@ func (a *Apps) body(w *gogui.Window, look *widgets.UI) gogui.View {
 		content = append(
 			content,
 			gogui.Label(label(sh.grp), heading),
-			a.section(look, g, width, sec, tint(pal, sec, sh.at), sh.in),
+			a.section(look, g, width, sec, tint(pal, sh.grp, sh.at), sh.in),
 		)
 	}
 	note := say.T("apps.hint")
