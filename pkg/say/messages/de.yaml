@@ -174,6 +174,7 @@ alarm:
   light: Lichtwecker
   minute: Minute
   minutes: '{{.N}} Min.'
+  more: "Weitere Optionen"
   name: Name
   'on': Wecker an
   once: Einmalig
@@ -231,12 +232,29 @@ align:
   left: Links
   random: Zufällig
   right: Rechts
+appsections:
+  group: "Gruppen"
+  title: "Dock und App-Launcher"
 apps:
   empty: Keine Apps
   group:
     apps: Apps
   hint: Tippe auf den Stern, um eine App im Dock zu behalten. Halte eine Kachel gedrückt und ziehe sie zum Verschieben.
+  icons:
+    large: "Groß"
+    medium: "Mittel"
+    small: "Klein"
+  section:
+    home: "Zuhause"
+    everyday: "Alltag"
+    listen: "Hören"
+    watch: "Ansehen"
+    talk: "Sprechen"
+    more: "Mehr"
   setting:
+    icons:
+      _: "Symbolgröße"
+      help: "Wie groß der App-Bildschirm Symbole zeigt; sie werden kleiner, wenn sonst nicht alle Apps passen"
     dock:
       _: Apps im Dock
       help: Kommagetrennte App-IDs im Dock, in App-Reihenfolge
@@ -2492,6 +2510,12 @@ screen:
       _: Position der Lautstärkeleiste
       help: Bildschirmseite, an der die Lautstärkeleiste erscheint
 settings:
+  connectivity: "Konnektivität"
+  tier:
+    applications: "Anwendungen"
+    general: "Allgemeine Einstellungen"
+    interface: "Oberfläche"
+    voice: "Sprache"
   about: Info
   assistants: Sprachassistenten
   camera: Kamera
@@ -2719,6 +2743,9 @@ timer:
   new: "Neuer Timer"
   pause: "Pausieren"
   preset: "{{.Minutes}} Min."
+  custom: "Eigene"
+  running: "Laufend"
+  minutes: "Min."
   resume: "Fortsetzen"
   start: "Starten"
   failed: "Nicht gesendet"

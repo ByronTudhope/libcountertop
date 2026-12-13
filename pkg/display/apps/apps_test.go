@@ -115,7 +115,7 @@ func TestTheAppsEntryOpensTheTiles(t *testing.T) {
 }
 
 func TestADropLandsOnTheCellUnderTheFinger(t *testing.T) {
-	g := grid{cols: 3, side: 100, gap: 10}
+	g := grid{cols: 3, side: 100, tall: 100, gap: 10}
 	for _, c := range []struct {
 		from   int
 		dx, dy float32
