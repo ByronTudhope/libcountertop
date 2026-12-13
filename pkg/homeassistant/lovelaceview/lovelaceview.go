@@ -173,7 +173,11 @@ func (v *View) Reload(ctx context.Context) error {
 }
 
 // DevTools sends one DevTools method to the dashboard page and returns its reply.
-func (v *View) DevTools(ctx context.Context, method string, params json.RawMessage) (json.RawMessage, error) {
+func (v *View) DevTools(
+	ctx context.Context,
+	method string,
+	params json.RawMessage,
+) (json.RawMessage, error) {
 	v.mu.Lock()
 	page := v.page
 	v.mu.Unlock()
