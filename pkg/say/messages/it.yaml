@@ -1815,6 +1815,9 @@ lovelace:
     dashboard:
       _: Dashboard
       help: Dashboard di Home Assistant mostrata in modalità dashboard; vuoto usa quella predefinita
+    header:
+      _: Intestazione
+      help: L'intestazione di Home Assistant in cima alla dashboard, con le schede delle viste
     saver_dashboard:
       _: Dashboard del salvaschermo
       help: Dashboard di Home Assistant mostrata come salvaschermo; vuoto usa quella predefinita
@@ -1827,6 +1830,9 @@ lovelace:
     scale:
       _: Scala di rendering
       help: Zoom della pagina dashboard di Home Assistant, dal 50 al 100 percento
+    sidebar:
+      _: Barra laterale
+      help: La barra laterale di Home Assistant accanto alla dashboard
     theme:
       _: Tema
       help: Tema di Home Assistant applicato alle pagine dashboard; vuoto mantiene quello predefinito

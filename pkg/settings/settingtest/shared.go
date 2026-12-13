@@ -168,6 +168,8 @@ var Shared = Coverage{
 		"Lovelace.Dashboard":        "lovelace.dashboard",
 		"Lovelace.View":             "lovelace.view",
 		"Lovelace.Scale":            "lovelace.scale",
+		"Lovelace.Header":           "lovelace.header",
+		"Lovelace.Sidebar":          "lovelace.sidebar",
 		"Lovelace.SaverDashboard":   "lovelace.saver_dashboard",
 		"Lovelace.SaverView":        "lovelace.saver_view",
 		"Lovelace.SaverScale":       "lovelace.saver_scale",

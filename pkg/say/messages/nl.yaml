@@ -1815,6 +1815,9 @@ lovelace:
     dashboard:
       _: Dashboard
       help: Home Assistant-dashboard in dashboardmodus; leeg gebruikt het standaarddashboard
+    header:
+      _: Kopbalk
+      help: De kopbalk van Home Assistant boven aan het dashboard, met de weergavetabbladen
     saver_dashboard:
       _: Schermbeveiligingsdashboard
       help: Home Assistant-dashboard als schermbeveiliging; leeg gebruikt het standaarddashboard
@@ -1827,6 +1830,9 @@ lovelace:
     scale:
       _: Weergaveschaal
       help: Zoom van de Home Assistant-dashboardpagina, van 50 tot 100 procent
+    sidebar:
+      _: Zijbalk
+      help: De zijbalk van Home Assistant naast het dashboard
     theme:
       _: Thema
       help: Home Assistant-thema voor de dashboardpagina's; leeg houdt het standaardthema

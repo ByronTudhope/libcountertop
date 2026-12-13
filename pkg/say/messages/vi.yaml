@@ -1815,6 +1815,9 @@ lovelace:
     dashboard:
       _: Bảng điều khiển
       help: Bảng điều khiển Home Assistant hiển thị ở chế độ bảng điều khiển; để trống thì dùng mặc định
+    header:
+      _: Thanh tiêu đề
+      help: Thanh tiêu đề của Home Assistant ở đầu bảng điều khiển, cùng các thẻ chế độ xem
     saver_dashboard:
       _: Bảng điều khiển màn hình chờ
       help: Bảng điều khiển Home Assistant dùng làm trình bảo vệ màn hình; để trống thì dùng mặc định
@@ -1827,6 +1830,9 @@ lovelace:
     scale:
       _: Tỷ lệ hiển thị
       help: Mức thu phóng trang bảng điều khiển Home Assistant, từ 50 đến 100 phần trăm
+    sidebar:
+      _: Thanh bên
+      help: Thanh bên của Home Assistant cạnh bảng điều khiển
     theme:
       _: Giao diện
       help: Giao diện Home Assistant áp dụng cho các trang bảng điều khiển; để trống thì giữ mặc định

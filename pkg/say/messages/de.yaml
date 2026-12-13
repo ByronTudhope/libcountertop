@@ -1815,6 +1815,9 @@ lovelace:
     dashboard:
       _: Dashboard
       help: Home-Assistant-Dashboard im Dashboard-Modus; leer nutzt das Standard-Dashboard
+    header:
+      _: Kopfzeile
+      help: Die Kopfzeile von Home Assistant oben im Dashboard, mit den Ansicht-Tabs
     saver_dashboard:
       _: Bildschirmschoner-Dashboard
       help: Home-Assistant-Dashboard als Bildschirmschoner; leer nutzt das Standard-Dashboard
@@ -1827,6 +1830,9 @@ lovelace:
     scale:
       _: Darstellungsgröße
       help: Zoom der Home-Assistant-Dashboardseite, von 50 bis 100 Prozent
+    sidebar:
+      _: Seitenleiste
+      help: Die Seitenleiste von Home Assistant neben dem Dashboard
     theme:
       _: Design
       help: Home-Assistant-Design für die Dashboardseiten; leer behält das Standarddesign

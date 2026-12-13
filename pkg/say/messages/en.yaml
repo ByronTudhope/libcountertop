@@ -1821,6 +1821,9 @@ lovelace:
     dashboard:
       _: Dashboard
       help: Home Assistant dashboard shown in dashboard mode; empty uses the default dashboard
+    header:
+      _: Header
+      help: Home Assistant's header across the top of the dashboard, with the view tabs
     saver_dashboard:
       _: Screensaver dashboard
       help: Home Assistant dashboard shown as the screensaver; empty uses the default dashboard
@@ -1833,6 +1836,9 @@ lovelace:
     scale:
       _: Render scale
       help: Zoom of the Home Assistant dashboard page, from 50 to 100 percent
+    sidebar:
+      _: Sidebar
+      help: Home Assistant's sidebar beside the dashboard
     theme:
       _: Theme
       help: Home Assistant theme applied to the dashboard pages; empty keeps the default theme
