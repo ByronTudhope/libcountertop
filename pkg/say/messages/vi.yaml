@@ -2902,6 +2902,7 @@ update:
   available: Có {{.Version}}
   channel:
     _: Kênh cập nhật
+    custom: Tùy chỉnh
     dev: Phát triển
     stable: Ổn định
   check: Kiểm tra cập nhật
@@ -2916,6 +2917,9 @@ update:
     channel:
       _: Kênh cập nhật
       help: Kênh phát hành cung cấp bản cập nhật firmware; thay đổi sẽ kiểm tra cập nhật
+    source:
+      _: Nguồn cập nhật tùy chỉnh
+      help: Kho GitHub (chủ sở hữu/tên) để cài bản phát hành mới nhất, hoặc địa chỉ của một manifest.json
   title: Cập nhật phần mềm
   unreachable: Không thể kết nối máy chủ cập nhật
   versions:

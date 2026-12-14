@@ -2917,6 +2917,7 @@ update:
   available: '{{.Version}} available'
   channel:
     _: Update channel
+    custom: Custom
     dev: Development
     stable: Stable
   check: Check for updates
@@ -2931,6 +2932,9 @@ update:
     channel:
       _: Update channel
       help: Release channel firmware updates come from; changing it checks for an update
+    source:
+      _: Custom update source
+      help: GitHub repository (owner/name) whose newest release is installed, or the address of a manifest.json
   title: Software update
   unreachable: Couldn't reach the update server
   versions:

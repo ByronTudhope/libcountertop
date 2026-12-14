@@ -2900,6 +2900,7 @@ update:
   available: '{{.Version}} beschikbaar'
   channel:
     _: Updatekanaal
+    custom: Aangepast
     dev: Ontwikkeling
     stable: Stabiel
   check: Zoeken naar updates
@@ -2914,6 +2915,9 @@ update:
     channel:
       _: Updatekanaal
       help: Releasekanaal waar firmware-updates vandaan komen; wijzigen zoekt naar een update
+    source:
+      _: Aangepaste updatebron
+      help: GitHub-repository (eigenaar/naam) waarvan de nieuwste release wordt geïnstalleerd, of het adres van een manifest.json
   title: Software-update
   unreachable: Kon de updateserver niet bereiken
   versions:

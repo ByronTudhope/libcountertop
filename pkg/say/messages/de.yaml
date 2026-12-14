@@ -2900,6 +2900,7 @@ update:
   available: '{{.Version}} verfügbar'
   channel:
     _: Update-Kanal
+    custom: Eigene
     dev: Entwicklung
     stable: Stabil
   check: Nach Updates suchen
@@ -2914,6 +2915,9 @@ update:
     channel:
       _: Update-Kanal
       help: Release-Kanal, aus dem Firmware-Updates kommen; eine Änderung sucht nach einem Update
+    source:
+      _: Eigene Update-Quelle
+      help: GitHub-Repository (Besitzer/Name), dessen neueste Version installiert wird, oder die Adresse einer manifest.json
   title: Softwareupdate
   unreachable: Update-Server nicht erreichbar
   versions:

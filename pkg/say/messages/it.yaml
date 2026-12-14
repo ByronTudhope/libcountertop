@@ -2903,6 +2903,7 @@ update:
   available: '{{.Version}} disponibile'
   channel:
     _: Canale aggiornamenti
+    custom: Personalizzato
     dev: Sviluppo
     stable: Stabile
   check: Cerca aggiornamenti
@@ -2917,6 +2918,9 @@ update:
     channel:
       _: Canale aggiornamenti
       help: Canale di rilascio da cui arrivano gli aggiornamenti firmware; cambiarlo cerca un aggiornamento
+    source:
+      _: Origine aggiornamenti personalizzata
+      help: Repository GitHub (proprietario/nome) di cui si installa la versione più recente, oppure l'indirizzo di un manifest.json
   title: Aggiornamento software
   unreachable: Impossibile raggiungere il server degli aggiornamenti
   versions:

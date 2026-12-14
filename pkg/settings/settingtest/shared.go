@@ -80,6 +80,7 @@ var Shared = Coverage{
 		"Screen.Touches":            "screen.touches",
 		"Screen.Volume":             "screen.volume",
 		"Update.Channel":            "update.channel",
+		"Update.Source":             "update.source",
 		"Screen.Hours":              "clock.hours",
 		"Clock.Face":                "clock.face",
 		"Clock.Position":            "clock.position",
