@@ -38,7 +38,7 @@ func NewTable() *Table {
 				NoEntity: true,
 			},
 			func(c *schema.Apps) *[]string { return &c.Hidden },
-    ),
+		),
 		setting.Pick(
 			Setting{
 				Name:     "icons",
