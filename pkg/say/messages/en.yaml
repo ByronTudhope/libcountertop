@@ -174,6 +174,7 @@ alarm:
   light: Wake light
   minute: Minute
   minutes: '{{.N}} min'
+  more: "More options"
   name: Name
   'on': Alarm on
   once: Once
@@ -231,12 +232,29 @@ align:
   left: Left
   random: Random
   right: Right
+appsections:
+  group: "Groups"
+  title: "Dock and App Launcher"
 apps:
   empty: No apps
   group:
     apps: Apps
   hint: Tap the star to keep an app in the dock. Hold a tile, then drag it to move it.
+  icons:
+    large: "Large"
+    medium: "Medium"
+    small: "Small"
+  section:
+    home: "Home"
+    everyday: "Everyday"
+    listen: "Listen"
+    watch: "Watch"
+    talk: "Talk"
+    more: "More"
   setting:
+    icons:
+      _: "Icon size"
+      help: "How large the Apps screen draws icons; they shrink if all apps would not fit"
     dock:
       _: Apps in the dock
       help: Comma-separated app ids shown in the dock, in app order
@@ -2507,6 +2525,12 @@ screen:
       _: Volume panel position
       help: Side of the screen the volume panel appears on
 settings:
+  connectivity: "Connectivity"
+  tier:
+    applications: "Applications"
+    general: "General settings"
+    interface: "Interface"
+    voice: "Voice"
   about: About
   assistants: Voice assistants
   camera: Camera
@@ -2734,6 +2758,9 @@ timer:
   new: "New timer"
   pause: "Pause"
   preset: "{{.Minutes}} min"
+  custom: "Custom"
+  running: "Running"
+  minutes: "min"
   resume: "Resume"
   start: "Start"
   failed: "Not sent"
