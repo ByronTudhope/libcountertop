@@ -19,14 +19,11 @@ var slug = regexp.MustCompile(`^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$`)
 
 var errNoSource = errors.New("releases: no source set")
 
-// ParseSource takes owner/name, a github.com repository address, or a manifest's address or path.
+// ParseSource takes owner/name, a github.com repository address, or a manifest's http(s) address.
 func ParseSource(raw string) (Source, error) {
 	raw = strings.TrimSpace(raw)
 	if raw == "" {
 		return Source{}, errNoSource
-	}
-	if strings.HasPrefix(raw, "/") || strings.HasPrefix(raw, "file:///") {
-		return Source{Manifest: raw}, nil
 	}
 	if slug.MatchString(raw) {
 		return Source{Repo: github(raw)}, nil
@@ -34,7 +31,9 @@ func ParseSource(raw string) (Source, error) {
 	u, err := url.Parse(raw)
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
 		return Source{}, fmt.Errorf(
-			"releases: %q is not owner/name, an http or https address, or an absolute path", raw)
+			"releases: %q is not owner/name or an http or https address",
+			raw,
+		)
 	}
 	if strings.TrimPrefix(u.Host, "www.") == "github.com" {
 		if path := strings.Trim(u.Path, "/"); slug.MatchString(path) {

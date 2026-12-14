@@ -138,12 +138,12 @@ func TestOtherVersionsComeFromTheRepositoryFollowed(t *testing.T) {
 func TestTheCustomSourceIsChecked(t *testing.T) {
 	saved := &settings{}
 	u := build(&source{}, saved)
-	for _, v := range []string{"o/fork", "https://example.com/m.json", "/data/local/tmp/manifest.json", ""} {
+	for _, v := range []string{"o/fork", "https://example.com/m.json", ""} {
 		if err := u.Controls().Change("source", " "+v+" "); err != nil || saved.Update.Source != v {
 			t.Errorf("source %q: %v, saved %q", v, err, saved.Update.Source)
 		}
 	}
-	for _, v := range []string{"ftp://example.com/m.json", "echolocal", "data/local/m.json"} {
+	for _, v := range []string{"ftp://example.com/m.json", "echolocal", "/data/local/tmp/manifest.json"} {
 		if err := u.Controls().Change("source", v); err == nil {
 			t.Errorf("source %q was taken", v)
 		}

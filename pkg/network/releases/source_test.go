@@ -9,8 +9,6 @@ import (
 
 func TestParseSource(t *testing.T) {
 	for raw, want := range map[string]Source{
-		"/data/local/tmp/manifest.json":                 {Manifest: "/data/local/tmp/manifest.json"},
-		"file:///data/local/tmp/manifest.json":          {Manifest: "file:///data/local/tmp/manifest.json"},
 		"o/fork":                                        {Repo: "https://github.com/o/fork"},
 		" o/fork.git ":                                  {Repo: "https://github.com/o/fork"},
 		"https://github.com/o/fork":                     {Repo: "https://github.com/o/fork"},
@@ -24,7 +22,15 @@ func TestParseSource(t *testing.T) {
 			t.Errorf("ParseSource(%q) = %+v, %v; want %+v", raw, got, err, want)
 		}
 	}
-	for _, raw := range []string{"", "fork", "data/local/m.json", "ftp://example.com/m.json", "http:///m.json"} {
+	for _, raw := range []string{
+		"",
+		"fork",
+		"data/local/m.json",
+		"/data/local/tmp/manifest.json",
+		"file:///data/local/tmp/manifest.json",
+		"ftp://example.com/m.json",
+		"http:///m.json",
+	} {
 		if _, err := ParseSource(raw); err == nil {
 			t.Errorf("ParseSource(%q) was taken", raw)
 		}
@@ -46,8 +52,8 @@ func TestARepositoryGivesItsNewestManifest(t *testing.T) {
 	if want := Manifest(srv.URL+"/o/r", "0.0.14-dev.1"); err != nil || got != want {
 		t.Errorf("address = %q, %v; want %q", got, err, want)
 	}
-	got, err = Source{Manifest: "/data/m.json"}.Address(context.Background())
-	if err != nil || got != "/data/m.json" {
+	got, err = Source{Manifest: "https://example.com/m.json"}.Address(context.Background())
+	if err != nil || got != "https://example.com/m.json" {
 		t.Errorf("a manifest's address = %q, %v", got, err)
 	}
 }
