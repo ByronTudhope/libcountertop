@@ -174,6 +174,7 @@ alarm:
   light: Wekkerlicht
   minute: Minuut
   minutes: '{{.N}} min'
+  more: "Meer opties"
   name: Naam
   'on': Wekker aan
   once: Eenmalig
@@ -231,12 +232,29 @@ align:
   left: Links
   random: Willekeurig
   right: Rechts
+appsections:
+  group: "Groepen"
+  title: "Dock en app-launcher"
 apps:
   empty: Geen apps
   group:
     apps: Apps
   hint: Tik op de ster om een app in het dock te houden. Houd een tegel vast en sleep om hem te verplaatsen.
+  icons:
+    large: "Groot"
+    medium: "Middel"
+    small: "Klein"
+  section:
+    home: "Thuis"
+    everyday: "Dagelijks"
+    listen: "Luisteren"
+    watch: "Kijken"
+    talk: "Praten"
+    more: "Meer"
   setting:
+    icons:
+      _: "Pictogramgrootte"
+      help: "Hoe groot het Apps-scherm pictogrammen toont; ze krimpen als niet alle apps passen"
     dock:
       _: Apps in het dock
       help: Door komma's gescheiden app-id's in het dock, in app-volgorde
@@ -2492,6 +2510,12 @@ screen:
       _: Positie van het volumepaneel
       help: Kant van het scherm waar het volumepaneel verschijnt
 settings:
+  connectivity: "Connectiviteit"
+  tier:
+    applications: "Toepassingen"
+    general: "Algemene instellingen"
+    interface: "Interface"
+    voice: "Spraak"
   about: Over
   assistants: Spraakassistenten
   camera: Camera
@@ -2719,6 +2743,9 @@ timer:
   new: "Nieuwe timer"
   pause: "Pauzeren"
   preset: "{{.Minutes}} min"
+  custom: "Aangepast"
+  running: "Lopend"
+  minutes: "min"
   resume: "Hervatten"
   start: "Starten"
   failed: "Niet verzonden"

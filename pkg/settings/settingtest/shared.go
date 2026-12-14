@@ -70,6 +70,7 @@ var Shared = Coverage{
 		"Screen.Drawer":             "screen.drawer",
 		"Screen.DockHide":           "screen.drawer.hide",
 		"Apps.Order":                "apps.order",
+		"Apps.Icons":                "apps.icons",
 		"Apps.Dock":                 "apps.dock",
 		"Screen.Alert":              "screen.alert",
 		"Screen.Timer":              "screen.timer",
@@ -248,8 +249,10 @@ var Shared = Coverage{
 		"Wake.ArbitrationOffset":    "assistants.arbitration_offset",
 	},
 	ByHand: map[string]string{
-		"Wake.Words":  "Home Assistant's, by slot, through the satellite",
-		"Poster.Last": "the picture last shown, written by the poster itself",
+		"Apps.Sections": "the web page's App groups section, one row per app",
+		"Apps.Groups":   "the same section's group editor",
+		"Wake.Words":    "Home Assistant's, by slot, through the satellite",
+		"Poster.Last":   "the picture last shown, written by the poster itself",
 
 		"Lock.Failures": "wrong PINs counted by the lock screen",
 		"Lock.Until":    "the lockout the lock screen sets after too many wrong PINs",

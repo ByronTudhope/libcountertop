@@ -174,6 +174,7 @@ alarm:
   light: Đèn đánh thức
   minute: Phút
   minutes: '{{.N}} phút'
+  more: "Tùy chọn khác"
   name: Tên
   'on': Báo thức bật
   once: Một lần
@@ -231,12 +232,29 @@ align:
   left: Trái
   random: Ngẫu nhiên
   right: Phải
+appsections:
+  group: "Nhóm"
+  title: "Thanh dock và trình khởi chạy"
 apps:
   empty: Không có ứng dụng
   group:
     apps: Ứng dụng
   hint: Chạm vào ngôi sao để giữ ứng dụng trên dock. Giữ một ô rồi kéo để di chuyển.
+  icons:
+    large: "Lớn"
+    medium: "Vừa"
+    small: "Nhỏ"
+  section:
+    home: "Nhà"
+    everyday: "Hằng ngày"
+    listen: "Nghe"
+    watch: "Xem"
+    talk: "Trò chuyện"
+    more: "Thêm"
   setting:
+    icons:
+      _: "Cỡ biểu tượng"
+      help: "Kích thước biểu tượng trên màn hình Ứng dụng; tự thu nhỏ nếu không đủ chỗ"
     dock:
       _: Ứng dụng trên dock
       help: Mã ứng dụng trên dock, cách nhau bằng dấu phẩy, theo thứ tự ứng dụng
@@ -2494,6 +2512,12 @@ screen:
       _: Vị trí bảng âm lượng
       help: Cạnh màn hình nơi bảng âm lượng xuất hiện
 settings:
+  connectivity: "Kết nối"
+  tier:
+    applications: "Ứng dụng"
+    general: "Cài đặt chung"
+    interface: "Giao diện"
+    voice: "Giọng nói"
   about: Giới thiệu
   assistants: Trợ lý giọng nói
   camera: Camera
@@ -2721,6 +2745,9 @@ timer:
   new: "Hẹn giờ mới"
   pause: "Tạm dừng"
   preset: "{{.Minutes}} phút"
+  custom: "Tùy chỉnh"
+  running: "Đang chạy"
+  minutes: "phút"
   resume: "Tiếp tục"
   start: "Bắt đầu"
   failed: "Chưa gửi được"
