@@ -311,6 +311,7 @@ func (v *View) launch(l look) (*run, error) {
 	done := make(chan struct{})
 	feed := &feed{
 		frame:  h2.Frame(),
+		quiet:  h2.Hide,
 		live:   v.live,
 		motion: v.motion,
 		turn:   v.opts.Turn,
@@ -327,6 +328,7 @@ func (v *View) launch(l look) (*run, error) {
 		}
 		wg.Wait()
 	}()
+	feed.hide()
 	return &run{helper: h2, screen: screen, look: l, feed: feed, stop: stop, done: done}, nil
 }
 
@@ -443,6 +445,7 @@ func (v *View) touch(e gogui.EventCtx, at ui.Rect, down bool) {
 
 type feed struct {
 	frame  *firmware.Frame
+	quiet  func(bool)
 	live   *backend.Live
 	motion *motion
 	turn   func() schema.TesseraTurn
@@ -458,11 +461,15 @@ type feed struct {
 }
 
 func (f *feed) reveal() {
+	f.quiet(false)
 	f.fresh.Store(true)
 	f.on.Store(true)
 }
 
-func (f *feed) hide() { f.on.Store(false) }
+func (f *feed) hide() {
+	f.on.Store(false)
+	f.quiet(true)
+}
 
 func (f *feed) run(ctx context.Context) {
 	tick := time.NewTicker(time.Second / 60)

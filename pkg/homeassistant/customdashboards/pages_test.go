@@ -11,8 +11,8 @@ import (
 	"github.com/ygelfand/libcountertop/pkg/display/shell"
 	"github.com/ygelfand/libcountertop/pkg/display/ui"
 	"github.com/ygelfand/libcountertop/pkg/hook"
-	"github.com/ygelfand/libcountertop/pkg/tessera/firmwareview"
 	"github.com/ygelfand/libcountertop/pkg/tessera/firmwarerelay"
+	"github.com/ygelfand/libcountertop/pkg/tessera/firmwareview"
 )
 
 type screen struct {
@@ -88,7 +88,14 @@ func TestTesseraIsADashboard(t *testing.T) {
 	if !slices.Contains(s.Labels(), "Tessera") {
 		t.Errorf("dashboards offered: %q", s.Labels())
 	}
-	if s, _ := rig(t).knobs.Table.Find("custom1_dashboard"); slices.Contains(s.Labels(), "Tessera") {
+	if s, _ := rig(
+		t,
+	).knobs.Table.Find(
+		"custom1_dashboard",
+	); slices.Contains(
+		s.Labels(),
+		"Tessera",
+	) {
 		t.Error("Tessera offered on a device without it")
 	}
 }
