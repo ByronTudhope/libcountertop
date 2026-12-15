@@ -914,6 +914,33 @@ controls:
     _: Vị trí dock
     hide: Ẩn dock sau
   volume: Vị trí bảng âm lượng
+customdashboards:
+  group:
+    dashboard: Bảng điều khiển {{.N}}
+  option:
+    dashboard:
+      none: Không có
+    icon:
+      default: Mặc định
+    view:
+      first: Chế độ xem đầu tiên
+  setting:
+    app:
+      _: ID ứng dụng
+      help: ID cho hành động mở ứng dụng, chữ thường, chữ số, - và _; để trống dùng {{.ID}}
+    dashboard:
+      _: Bảng điều khiển
+      help: Bảng điều khiển Home Assistant mà ứng dụng mở; Không có sẽ gỡ ứng dụng sau khi khởi động lại
+    icon:
+      _: Biểu tượng
+      help: Biểu tượng trong Ứng dụng và dock; Mặc định dùng {{.Icon}}
+    name:
+      _: Tên
+      help: Tên ứng dụng trong Ứng dụng và dock
+    view:
+      _: Chế độ xem
+      help: Chế độ xem của bảng điều khiển để mở; để trống mở chế độ xem đầu tiên
+  title: Bảng điều khiển tùy chỉnh
 dashboard:
   title: Bảng điều khiển
 datetime:

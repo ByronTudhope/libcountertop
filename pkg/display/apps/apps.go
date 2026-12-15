@@ -122,6 +122,12 @@ func (a *Apps) Add(app App) {
 	a.list = append(a.list, app)
 }
 
+func (a *Apps) Remove(id string) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	a.list = slices.DeleteFunc(a.list, func(app App) bool { return app.ID == id })
+}
+
 func (a *Apps) List() []App {
 	return slices.DeleteFunc(a.all(), func(app App) bool { return a.Hidden(app.ID) })
 }

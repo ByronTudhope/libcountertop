@@ -914,6 +914,33 @@ controls:
     _: Dock-Position
     hide: Dock ausblenden nach
   volume: Position der Lautstärkeleiste
+customdashboards:
+  group:
+    dashboard: Dashboard {{.N}}
+  option:
+    dashboard:
+      none: Keins
+    icon:
+      default: Standard
+    view:
+      first: Erste Ansicht
+  setting:
+    app:
+      _: App-ID
+      help: ID für die Aktion „App öffnen“, Kleinbuchstaben, Ziffern, - und _; leer verwendet {{.ID}}
+    dashboard:
+      _: Dashboard
+      help: Home-Assistant-Dashboard, das die App öffnet; Keins entfernt die App nach einem Neustart
+    icon:
+      _: Symbol
+      help: Symbol in Apps und im Dock; Standard verwendet {{.Icon}}
+    name:
+      _: Name
+      help: Name der App in Apps und im Dock
+    view:
+      _: Ansicht
+      help: Ansicht des Dashboards, die geöffnet wird; leer öffnet die erste Ansicht
+  title: Eigene Dashboards
 dashboard:
   title: Dashboard
 datetime:

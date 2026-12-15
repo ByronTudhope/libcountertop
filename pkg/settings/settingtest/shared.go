@@ -3,6 +3,7 @@ package settingtest
 var Shared = Coverage{
 	Many: map[string][]string{
 		"Camera.Settings":      {"camera."},
+		"Dashboards.List":      {"customdashboards."},
 		"Doorbell.Doors":       {"doorbell.door"},
 		"Photos.Google.Albums": {"photos.google.album"},
 		"Home.Control":         {"home.control."},

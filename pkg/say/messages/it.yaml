@@ -914,6 +914,33 @@ controls:
     _: Posizione dock
     hide: Nascondi dock dopo
   volume: Posizione pannello volume
+customdashboards:
+  group:
+    dashboard: Dashboard {{.N}}
+  option:
+    dashboard:
+      none: Nessuna
+    icon:
+      default: Predefinita
+    view:
+      first: Prima vista
+  setting:
+    app:
+      _: ID app
+      help: ID per l'azione di apertura app, lettere minuscole, cifre, - e _; vuoto usa {{.ID}}
+    dashboard:
+      _: Dashboard
+      help: Dashboard di Home Assistant che l'app apre; Nessuna rimuove l'app dopo un riavvio
+    icon:
+      _: Icona
+      help: Icona in App e nel dock; Predefinita usa {{.Icon}}
+    name:
+      _: Nome
+      help: Nome dell'app in App e nel dock
+    view:
+      _: Vista
+      help: Vista della dashboard da aprire; vuoto apre la prima vista
+  title: Dashboard personalizzate
 dashboard:
   title: Dashboard
 datetime:

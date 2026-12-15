@@ -65,6 +65,15 @@ func labels(entries []drawer.Entry) []string {
 	return out
 }
 
+func TestARemovedAppLeavesTheList(t *testing.T) {
+	a, _, _ := rig(t)
+	a.Remove(schema.AppCalls)
+	a.Remove("never-added")
+	if got := appIDs(a.List()); !slices.Equal(got, []string{schema.AppPlayer, "notes"}) {
+		t.Errorf("apps %v, want the player and notes", got)
+	}
+}
+
 func TestTheSavedOrderComesFirstAndUnknownAppsAreSkipped(t *testing.T) {
 	got := appIDs(ordered(
 		[]App{named("player"), named("calls"), named("notes")},

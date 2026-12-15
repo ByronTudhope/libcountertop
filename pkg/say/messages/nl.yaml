@@ -914,6 +914,33 @@ controls:
     _: Positie van het dock
     hide: Dock verbergen na
   volume: Positie van het volumepaneel
+customdashboards:
+  group:
+    dashboard: Dashboard {{.N}}
+  option:
+    dashboard:
+      none: Geen
+    icon:
+      default: Standaard
+    view:
+      first: Eerste weergave
+  setting:
+    app:
+      _: App-ID
+      help: ID voor de actie app openen, kleine letters, cijfers, - en _; leeg gebruikt {{.ID}}
+    dashboard:
+      _: Dashboard
+      help: Home Assistant-dashboard dat de app opent; Geen verwijdert de app na een herstart
+    icon:
+      _: Pictogram
+      help: Pictogram in Apps en het dock; Standaard gebruikt {{.Icon}}
+    name:
+      _: Naam
+      help: Naam van de app in Apps en het dock
+    view:
+      _: Weergave
+      help: Weergave van het dashboard die opent; leeg opent de eerste weergave
+  title: Eigen dashboards
 dashboard:
   title: Dashboard
 datetime:
