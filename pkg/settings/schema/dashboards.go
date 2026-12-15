@@ -7,7 +7,8 @@ import (
 
 // Dashboards are Home Assistant dashboards opened as apps, one per slot.
 type Dashboards struct {
-	List []CustomDashboard `json:"list"`
+	List    []CustomDashboard `json:"list"`
+	Tessera bool              `json:"tessera,omitempty"`
 }
 
 type CustomDashboard struct {
@@ -21,6 +22,7 @@ type CustomDashboard struct {
 const (
 	DashboardSlots       = 6
 	DefaultDashboardIcon = "mdi:view-dashboard-variant"
+	TesseraDashboard     = "tessera"
 )
 
 // SlotID is the app ID a slot gets when none is set.
@@ -32,6 +34,8 @@ func (d CustomDashboard) Glyph() string {
 	}
 	return d.Icon
 }
+
+func (d CustomDashboard) Tessera() bool { return d.Dashboard == TesseraDashboard }
 
 func (d CustomDashboard) Path() string {
 	if d.View == "" {

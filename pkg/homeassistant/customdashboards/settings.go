@@ -174,7 +174,7 @@ func (d *Dashboards) rows(slot int) []Setting {
 			Icon:     "mdi:view-dashboard",
 			NoEntity: true,
 			Options:  []setting.Option{{Value: "", Key: "none"}},
-			More:     func() []setting.Option { return d.o.Lovelace.Dashboards() },
+			More:     d.dashboardChoices,
 			Read:     func(c *schema.Dashboards) string { return c.Slot(slot).Dashboard },
 			Write: func(c *schema.Dashboards, v string) error {
 				v = strings.Trim(strings.TrimSpace(v), "/")
@@ -194,10 +194,8 @@ func (d *Dashboards) rows(slot int) []Setting {
 			Icon:     "mdi:view-carousel",
 			NoEntity: true,
 			Options:  []setting.Option{{Value: "", Key: "first"}},
-			More: func() []setting.Option {
-				return d.o.Lovelace.Views(d.current(slot).Dashboard)
-			},
-			Read: func(c *schema.Dashboards) string { return c.Slot(slot).View },
+			More:     d.viewChoices(slot),
+			Read:     func(c *schema.Dashboards) string { return c.Slot(slot).View },
 			Write: func(c *schema.Dashboards, v string) error {
 				v = strings.Trim(strings.TrimSpace(v), "/")
 				edit(c, slot, func(d *schema.CustomDashboard) { d.View = v })
@@ -259,8 +257,24 @@ func usable(c *schema.Dashboards, slot int, v string) error {
 	return nil
 }
 
+var tesseraRow = Setting{
+	Name:     "tessera",
+	Kind:     setting.Toggle,
+	Icon:     "mdi:tablet-dashboard",
+	NoEntity: true,
+	Read:     func(c *schema.Dashboards) string { return setting.OnOff(c.Tessera) },
+	Write: func(c *schema.Dashboards, v string) error {
+		on, ok := setting.Boolean(v)
+		if !ok {
+			return fmt.Errorf("tessera takes on or off, not %q", v)
+		}
+		c.Tessera = on
+		return nil
+	},
+}
+
 func (d *Dashboards) table() *setting.Table[schema.Dashboards] {
-	var all []Setting
+	all := []Setting{tesseraRow}
 	groups := make([]setting.Group, 0, schema.DashboardSlots)
 	for slot := range schema.DashboardSlots {
 		all = append(all, d.rows(slot)...)

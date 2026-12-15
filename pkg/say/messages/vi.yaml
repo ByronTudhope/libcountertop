@@ -917,29 +917,39 @@ controls:
 customdashboards:
   group:
     dashboard: Bảng điều khiển {{.N}}
+  on_screen: '{{.Page}} ({{.Screen}})'
   option:
     dashboard:
       none: Không có
+      tessera: Tessera
     icon:
       default: Mặc định
     view:
       first: Chế độ xem đầu tiên
+  page: Trang {{.N}}
+  screen:
+    dashboard: Bảng điều khiển
+    landscape: Ngang
+    portrait: Dọc
   setting:
     app:
       _: ID ứng dụng
       help: ID cho hành động mở ứng dụng, chữ thường, chữ số, - và _; để trống dùng {{.ID}}
     dashboard:
       _: Bảng điều khiển
-      help: Bảng điều khiển Home Assistant mà ứng dụng mở; Không có sẽ gỡ ứng dụng sau khi khởi động lại
+      help: Bảng điều khiển Home Assistant hoặc Tessera mà ứng dụng mở; Không có sẽ gỡ ứng dụng
     icon:
       _: Biểu tượng
       help: Biểu tượng trong Ứng dụng và dock; Mặc định dùng {{.Icon}}
     name:
       _: Tên
       help: Tên ứng dụng trong Ứng dụng và dock
+    tessera:
+      _: Hỗ trợ trang Tessera khi chưa chọn bảng điều khiển Tessera
     view:
       _: Chế độ xem
-      help: Chế độ xem của bảng điều khiển để mở; để trống mở chế độ xem đầu tiên
+      help: Chế độ xem của bảng điều khiển hoặc trang Tessera để mở; để trống mở mục đầu tiên
+  tessera_page: Trang Tessera
   title: Bảng điều khiển tùy chỉnh
 dashboard:
   title: Bảng điều khiển

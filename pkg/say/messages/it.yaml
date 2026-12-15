@@ -917,29 +917,39 @@ controls:
 customdashboards:
   group:
     dashboard: Dashboard {{.N}}
+  on_screen: '{{.Page}} ({{.Screen}})'
   option:
     dashboard:
       none: Nessuna
+      tessera: Tessera
     icon:
       default: Predefinita
     view:
       first: Prima vista
+  page: Pagina {{.N}}
+  screen:
+    dashboard: Dashboard
+    landscape: Orizzontale
+    portrait: Verticale
   setting:
     app:
       _: ID app
       help: ID per l'azione di apertura app, lettere minuscole, cifre, - e _; vuoto usa {{.ID}}
     dashboard:
       _: Dashboard
-      help: Dashboard di Home Assistant che l'app apre; Nessuna rimuove l'app dopo un riavvio
+      help: Dashboard di Home Assistant o Tessera che l'app apre; Nessuna rimuove l'app
     icon:
       _: Icona
       help: Icona in App e nel dock; Predefinita usa {{.Icon}}
     name:
       _: Nome
       help: Nome dell'app in App e nel dock
+    tessera:
+      _: Supporta le pagine Tessera senza la dashboard Tessera selezionata
     view:
       _: Vista
-      help: Vista della dashboard da aprire; vuoto apre la prima vista
+      help: Vista della dashboard o pagina di Tessera da aprire; vuoto apre la prima
+  tessera_page: Pagina Tessera
   title: Dashboard personalizzate
 dashboard:
   title: Dashboard

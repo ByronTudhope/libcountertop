@@ -923,29 +923,39 @@ controls:
 customdashboards:
   group:
     dashboard: Dashboard {{.N}}
+  on_screen: '{{.Page}} ({{.Screen}})'
   option:
     dashboard:
       none: None
+      tessera: Tessera
     icon:
       default: Default
     view:
       first: First view
+  page: Page {{.N}}
+  screen:
+    dashboard: Dashboard
+    landscape: Landscape
+    portrait: Portrait
   setting:
     app:
       _: App ID
       help: ID for the open app action, lowercase letters, digits, - and _; empty uses {{.ID}}
     dashboard:
       _: Dashboard
-      help: Home Assistant dashboard the app opens; None removes the app after a restart
+      help: Home Assistant dashboard or Tessera the app opens; None removes the app
     icon:
       _: Icon
       help: Icon in Apps and the dock; Default uses {{.Icon}}
     name:
       _: Name
       help: Name of the app in Apps and the dock
+    tessera:
+      _: Support Tessera pages without Tessera dashboard selected
     view:
       _: View
-      help: View of the dashboard to open; empty opens its first view
+      help: View of the dashboard or page of Tessera to open; empty opens the first one
+  tessera_page: Tessera page
   title: Custom dashboards
 dashboard:
   title: Dashboard

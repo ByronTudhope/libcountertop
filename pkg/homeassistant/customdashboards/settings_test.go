@@ -29,6 +29,11 @@ func (lists) View(name string, path func() string) *lovelaceview.View {
 
 func rig(t *testing.T) *Dashboards {
 	t.Helper()
+	return rigWith(t, nil)
+}
+
+func rigWith(t *testing.T, tessera *screen) *Dashboards {
+	t.Helper()
 	dir := t.TempDir()
 	st, err := storage.Load(filepath.Join(dir, "dashboards.json"), schema.Dashboards{}, nil)
 	if err != nil {
@@ -40,7 +45,7 @@ func rig(t *testing.T) *Dashboards {
 	}
 	s := shell.New()
 	t.Cleanup(s.Close)
-	return New(Options{
+	o := Options{
 		Settings: storage.Bind(
 			func() *storage.Store[schema.Dashboards] { return st },
 			func(c *schema.Dashboards) *schema.Dashboards { return c },
@@ -55,7 +60,11 @@ func rig(t *testing.T) *Dashboards {
 			),
 			Shell: s,
 		}),
-	})
+	}
+	if tessera != nil {
+		o.Tessera, o.Running = tessera, &tessera.running
+	}
+	return New(o)
 }
 
 func write(t *testing.T, d *Dashboards, c *schema.Dashboards, setting, value string) error {

@@ -1,7 +1,8 @@
-// Package customdashboards opens Home Assistant dashboards as apps, one per slot.
+// Package customdashboards opens Home Assistant dashboards and Tessera pages as apps, one per slot.
 package customdashboards
 
 import (
+	"log/slog"
 	"slices"
 	"sync"
 	"time"
@@ -16,9 +17,11 @@ import (
 	"github.com/ygelfand/libcountertop/pkg/homeassistant/lovelaceview"
 	"github.com/ygelfand/libcountertop/pkg/hook"
 	"github.com/ygelfand/libcountertop/pkg/runtime/product"
+	"github.com/ygelfand/libcountertop/pkg/say"
 	setting "github.com/ygelfand/libcountertop/pkg/settings"
 	"github.com/ygelfand/libcountertop/pkg/settings/schema"
 	"github.com/ygelfand/libcountertop/pkg/settings/storage"
+	"github.com/ygelfand/libcountertop/pkg/tessera/firmwareview"
 )
 
 // Lovelace is the home dashboard's feature: its lists of dashboards and views, and its sign-in.
@@ -28,15 +31,28 @@ type Lovelace interface {
 	View(name string, path func() string) *lovelaceview.View
 }
 
+// Tessera is the embedded Tessera firmware's view.
+type Tessera interface {
+	On() bool
+	Runs() bool
+	Keep(on bool)
+	Hide()
+	Pages() []firmwareview.Page
+	ShowPage(id string) error
+	Draw(at ui.Rect) gogui.View
+}
+
 type Options struct {
 	Settings storage.Section[schema.Dashboards]
 	Lovelace Lovelace
 	Listed   *hook.Hook[struct{}]
+	Tessera  Tessera
+	Running  *hook.Hook[bool]
 	Shell    *shell.Shell
 	Apps     *apps.Apps
 }
 
-// A Dashboard is one Home Assistant page, open while its app is on screen.
+// A Dashboard is one slot's app: a Home Assistant page, or a Tessera page when page is nil.
 type Dashboard struct {
 	slot int
 	id   string
@@ -48,12 +64,19 @@ func (*Dashboard) Covers() bool { return true }
 
 func (*Dashboard) Timeout() time.Duration { return shell.AppTimeout }
 
+const (
+	pagesAgain = 5 * time.Second
+	firstPage  = "1"
+)
+
 type Dashboards struct {
 	o     Options
 	knobs *setting.Controls[schema.Dashboards]
 
-	mu   sync.Mutex
-	list [schema.DashboardSlots]*Dashboard
+	mu     sync.Mutex
+	list   [schema.DashboardSlots]*Dashboard
+	titles map[string]string
+	asked  time.Time
 }
 
 func New(o Options) *Dashboards {
@@ -71,9 +94,12 @@ func New(o Options) *Dashboards {
 	}
 	d.follow()
 	o.Listed.Listen(func(struct{}) { d.knobs.Refresh() })
+	if o.Running != nil {
+		o.Running.Listen(func(bool) { d.follow() })
+	}
 	o.Shell.Changed.Listen(func(c shell.Change) {
 		if gone, ok := c.From.(*Dashboard); ok && c.To != c.From {
-			gone.page.Set(false)
+			d.close(gone)
 		}
 	})
 	return d
@@ -83,6 +109,7 @@ func Build(
 	p product.Context,
 	settings storage.Section[schema.Dashboards],
 	lovelace *lovelaceview.Feature,
+	tessera *firmwareview.View,
 	sh *shell.Shell,
 	launcher *apps.Apps,
 ) *Dashboards {
@@ -90,6 +117,8 @@ func Build(
 		Settings: settings,
 		Lovelace: lovelace,
 		Listed:   &lovelace.Listed,
+		Tessera:  tessera,
+		Running:  &tessera.Running,
 		Shell:    sh,
 		Apps:     launcher,
 	})
@@ -110,20 +139,27 @@ func (d *Dashboards) current(slot int) schema.CustomDashboard {
 // follow puts the saved slots in the Apps screen: an app whose ID or icon changed is put back new.
 func (d *Dashboards) follow() {
 	saved := d.o.Settings.Read()
+	runs := false
+	if t := d.o.Tessera; t != nil {
+		t.Keep(saved.Tessera)
+		runs = t.Runs()
+	}
 	var gone, made []*Dashboard
 	d.mu.Lock()
 	for slot, have := range d.list {
 		want := saved.Slot(slot)
-		if have != nil && want.Dashboard != "" && have.id == saved.AppID(slot) &&
-			have.icon == want.Glyph() {
+		tessera := want.Tessera()
+		shown := want.Dashboard != "" && (!tessera || runs)
+		if have != nil && shown && have.id == saved.AppID(slot) &&
+			have.icon == want.Glyph() && (have.page == nil) == tessera {
 			continue
 		}
 		if have != nil {
 			gone = append(gone, have)
 			d.list[slot] = nil
 		}
-		if want.Dashboard != "" {
-			d.list[slot] = d.build(slot, saved.AppID(slot), want.Glyph())
+		if shown {
+			d.list[slot] = d.build(slot, saved.AppID(slot), want.Glyph(), tessera)
 			made = append(made, d.list[slot])
 		}
 	}
@@ -134,7 +170,7 @@ func (d *Dashboards) follow() {
 		if slices.Contains(d.o.Shell.Views(), shell.View(b)) {
 			d.o.Shell.Remove(b)
 		}
-		b.page.Set(false)
+		d.close(b)
 	}
 	for _, b := range made {
 		d.o.Apps.Add(d.app(b))
@@ -144,12 +180,19 @@ func (d *Dashboards) follow() {
 	}
 }
 
-func (d *Dashboards) build(slot int, id, icon string) *Dashboard {
-	return &Dashboard{
-		slot: slot,
-		id:   id,
-		icon: icon,
-		page: d.o.Lovelace.View("custom-"+id, func() string { return d.current(slot).Path() }),
+func (d *Dashboards) build(slot int, id, icon string, tessera bool) *Dashboard {
+	b := &Dashboard{slot: slot, id: id, icon: icon}
+	if !tessera {
+		b.page = d.o.Lovelace.View("custom-"+id, func() string { return d.current(slot).Path() })
+	}
+	return b
+}
+
+func (d *Dashboards) close(b *Dashboard) {
+	if b.page != nil {
+		b.page.Set(false)
+	} else if d.o.Tessera != nil {
+		d.o.Tessera.Hide()
 	}
 }
 
@@ -159,14 +202,42 @@ func (d *Dashboards) app(b *Dashboard) apps.App {
 		Section: apps.SectionHome,
 		Name: func() string {
 			c := d.current(b.slot)
-			if c.Name == "" {
+			switch {
+			case c.Name != "":
+				return c.Name
+			case b.page != nil:
 				return c.Dashboard
+			case c.View == "":
+				return say.T(domain + ".option.dashboard.tessera")
+			default:
+				return d.title(c.View)
 			}
-			return c.Name
 		},
 		Icon: b.icon,
-		Open: func() { d.o.Shell.Push(b) },
+		Open: func() { d.open(b) },
 	}
+}
+
+func (d *Dashboards) open(b *Dashboard) {
+	if b.page != nil {
+		d.o.Shell.Push(b)
+		return
+	}
+	t := d.o.Tessera
+	if t.On() {
+		d.o.Shell.Close()
+	} else {
+		d.o.Shell.Push(b)
+	}
+	page := d.current(b.slot).View
+	if page == "" {
+		page = firstPage
+	}
+	go func() {
+		if err := t.ShowPage(page); err != nil {
+			slog.Warn("tessera page", "page", page, "err", err)
+		}
+	}()
 }
 
 func (d *Dashboards) Screens(look *widgets.UI) func(shell.View) *navigation.Screen {
@@ -180,15 +251,21 @@ func (d *Dashboards) Screens(look *widgets.UI) func(shell.View) *navigation.Scre
 			Clear: true,
 			Fixed: true,
 			Build: func(w *gogui.Window) gogui.View {
-				b.page.Set(true)
 				vw, vh := w.WindowSize()
 				whole := ui.Rect{W: vw, H: vh}
+				var page gogui.View
+				if b.page != nil {
+					b.page.Set(true)
+					page = b.page.Draw(whole)
+				} else {
+					page = d.o.Tessera.Draw(whole)
+				}
 				return gogui.Column(gogui.ContainerCfg{
 					ID:      "dashboard-" + b.id,
 					Sizing:  gogui.FillFill,
 					Padding: gogui.NoPadding,
 					Content: []gogui.View{
-						widgets.Placed(whole, b.page.Draw(whole)),
+						widgets.Placed(whole, page),
 						widgets.LeaveCorner(
 							look.Presses.Pressable,
 							"dashboard-"+b.id+"-close",

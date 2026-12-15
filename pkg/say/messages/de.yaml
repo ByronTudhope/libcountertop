@@ -917,29 +917,39 @@ controls:
 customdashboards:
   group:
     dashboard: Dashboard {{.N}}
+  on_screen: '{{.Page}} ({{.Screen}})'
   option:
     dashboard:
       none: Keins
+      tessera: Tessera
     icon:
       default: Standard
     view:
       first: Erste Ansicht
+  page: Seite {{.N}}
+  screen:
+    dashboard: Dashboard
+    landscape: Querformat
+    portrait: Hochformat
   setting:
     app:
       _: App-ID
       help: ID für die Aktion „App öffnen“, Kleinbuchstaben, Ziffern, - und _; leer verwendet {{.ID}}
     dashboard:
       _: Dashboard
-      help: Home-Assistant-Dashboard, das die App öffnet; Keins entfernt die App nach einem Neustart
+      help: Home-Assistant-Dashboard oder Tessera, das die App öffnet; Keins entfernt die App
     icon:
       _: Symbol
       help: Symbol in Apps und im Dock; Standard verwendet {{.Icon}}
     name:
       _: Name
       help: Name der App in Apps und im Dock
+    tessera:
+      _: Tessera-Seiten ohne ausgewähltes Tessera-Dashboard unterstützen
     view:
       _: Ansicht
-      help: Ansicht des Dashboards, die geöffnet wird; leer öffnet die erste Ansicht
+      help: Ansicht des Dashboards oder Seite von Tessera, die geöffnet wird; leer öffnet die erste
+  tessera_page: Tessera-Seite
   title: Eigene Dashboards
 dashboard:
   title: Dashboard
