@@ -1232,6 +1232,9 @@ features:
   groups:
     _: Speakergroepen
     hint: Afspelen in Google Home-speakergroepen
+  iptv:
+    _: IPTV
+    hint: Server en account
   jellyfin:
     _: Jellyfin
     hint: Server en aanmelding
@@ -1729,6 +1732,55 @@ ink:
   red: Rood
   theme: Thema
   violet: Violet
+iptv:
+  all: Alle zenders
+  app: IPTV
+  connecting: Verbinden met je IPTV-server…
+  empty: Geen zenders hier
+  expires: Account verloopt
+  find: Zenders zoeken
+  group:
+    iptv: IPTV
+  allmovies: Alle films
+  allshows: Alle series
+  cast: 'Cast: {{.Names}}'
+  director: 'Regie: {{.Name}}'
+  episode: 'Aflevering {{.N}}'
+  findmovies: Films zoeken
+  findshows: Series zoeken
+  hours: '{{.N}} u'
+  hours_minutes: '{{.H}} u {{.M}} min'
+  kinds: '{{.N}} categorieën'
+  live: Live-tv
+  minutes: '{{.N}} min'
+  movies: Films
+  none: Hier is nog niets
+  play: Afspelen
+  season: 'Seizoen {{.N}}'
+  series: Series
+  noaccount: Vul je IPTV-server, gebruikersnaam en wachtwoord in bij Instellingen
+  noguide: Geen gids
+  nothing: Geen zenders gevonden
+  refused: De IPTV-server heeft dit account geweigerd
+  setting:
+    password:
+      _: Wachtwoord
+      help: Wachtwoord van je IPTV-account
+    server:
+      _: Server
+      help: Adres van de Xtream Codes-server van je IPTV-aanbieder, bijvoorbeeld tv.example.com:8080; zonder schema wordt http aangenomen
+    username:
+      _: Gebruikersnaam
+      help: Gebruikersnaam van je IPTV-account
+  starting: starten…
+  status:
+    _: Status
+    connecting: Verbinden…
+    noaccount: Geen account ingesteld
+    ready: Verbonden
+    refused: Account geweigerd
+    unreachable: Server onbereikbaar
+  unreachable: IPTV-server onbereikbaar
 jellyfin:
   app: Jellyfin
   asking: Aanmeldcode ophalen…
@@ -1779,7 +1831,6 @@ jellyfin:
     signing: Aanmelden…
     unreachable: Server niet bereikbaar
     noserver: Geen server ingesteld
-  cantplay: Dit kan hier niet worden afgespeeld
   empty: Hier is nog niets
   episode: S{{.S}} A{{.E}}
   episodes: '{{.N}} afleveringen'
@@ -2226,7 +2277,6 @@ player:
 plex:
   app: Plex
   asking: Inlogcode ophalen…
-  cantplay: Dit kan hier niet worden afgespeeld
   connecting: Verbinden met Plex…
   empty: Hier is nog niets
   episode: S{{.S}} A{{.E}}
@@ -2909,7 +2959,6 @@ twitch:
     rating: Waardering
     played: Laatst bekeken
     runtime: Speelduur
-  cantplay: Dit kan hier niet worden afgespeeld
   empty: Hier is nog niets
   episode: S{{.S}} A{{.E}}
   fromstart: Vanaf het begin afspelen

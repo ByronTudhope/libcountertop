@@ -1238,6 +1238,9 @@ features:
   groups:
     _: Speaker groups
     hint: Play in Google Home speaker groups
+  iptv:
+    _: IPTV
+    hint: Server and account
   jellyfin:
     _: Jellyfin
     hint: Server and sign-in
@@ -1735,6 +1738,55 @@ ink:
   red: Red
   theme: Theme
   violet: Violet
+iptv:
+  all: All channels
+  app: IPTV
+  connecting: Connecting to your IPTV server…
+  empty: No channels here
+  expires: Account expires
+  find: Search channels
+  group:
+    iptv: IPTV
+  allmovies: All movies
+  allshows: All shows
+  cast: 'Cast: {{.Names}}'
+  director: 'Director: {{.Name}}'
+  episode: 'Episode {{.N}}'
+  findmovies: Search movies
+  findshows: Search shows
+  hours: '{{.N}} hr'
+  hours_minutes: '{{.H}} hr {{.M}} min'
+  kinds: '{{.N}} categories'
+  live: Live TV
+  minutes: '{{.N}} min'
+  movies: Movies
+  none: Nothing here yet
+  play: Play
+  season: 'Season {{.N}}'
+  series: Series
+  noaccount: Enter your IPTV server, username and password in Settings
+  noguide: No guide
+  nothing: No channels found
+  refused: The IPTV server refused this account
+  setting:
+    password:
+      _: Password
+      help: Password of your IPTV account
+    server:
+      _: Server
+      help: Address of your IPTV provider's Xtream Codes server, for example tv.example.com:8080; http is assumed when no scheme is given
+    username:
+      _: Username
+      help: Username of your IPTV account
+  starting: starting…
+  status:
+    _: Status
+    connecting: Connecting…
+    noaccount: No account set
+    ready: Connected
+    refused: Account refused
+    unreachable: 'Can''t reach the server'
+  unreachable: 'Can''t reach your IPTV server'
 jellyfin:
   app: Jellyfin
   asking: Getting a sign-in code…
@@ -1785,7 +1837,6 @@ jellyfin:
     signing: Signing in…
     unreachable: 'Can''t reach the server'
     noserver: No server set
-  cantplay: This can't be played here
   empty: Nothing here yet
   episode: S{{.S}} E{{.E}}
   episodes: '{{.N}} episodes'
@@ -2240,7 +2291,6 @@ player:
 plex:
   app: Plex
   asking: Getting a sign-in code…
-  cantplay: This can't be played here
   connecting: Connecting to Plex…
   empty: Nothing here yet
   episode: S{{.S}} E{{.E}}
@@ -2926,7 +2976,6 @@ twitch:
     rating: Rating
     played: Last played
     runtime: Runtime
-  cantplay: This can't be played here
   empty: Nothing here yet
   episode: S{{.S}} E{{.E}}
   fromstart: Play from start

@@ -50,6 +50,7 @@ type Shared struct {
 	Plex            Plex            `json:"plex,omitzero"`
 	Jellyfin        Jellyfin        `json:"jellyfin,omitzero"`
 	Twitch          Twitch          `json:"twitch,omitzero"`
+	IPTV            IPTV            `json:"iptv,omitzero"`
 }
 
 func DefaultShared() Shared {
@@ -158,6 +159,7 @@ type Sections[C any] struct {
 	Plex            storage.Binding[C, Plex]
 	Jellyfin        storage.Binding[C, Jellyfin]
 	Twitch          storage.Binding[C, Twitch]
+	IPTV            storage.Binding[C, IPTV]
 }
 
 func NewSections[C any](store func() *storage.Store[C], shared func(*C) *Shared) Sections[C] {
@@ -219,6 +221,7 @@ func NewSections[C any](store func() *storage.Store[C], shared func(*C) *Shared)
 		),
 		Plex:   bind(store, shared, func(s *Shared) *Plex { return &s.Plex }),
 		Twitch: bind(store, shared, func(s *Shared) *Twitch { return &s.Twitch }),
+		IPTV:   bind(store, shared, func(s *Shared) *IPTV { return &s.IPTV }),
 		Jellyfin: bind(
 			store,
 			shared,

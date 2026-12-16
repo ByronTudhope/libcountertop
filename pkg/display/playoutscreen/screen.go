@@ -102,6 +102,12 @@ func (s *Screen) Say(note string) {
 	}
 }
 
+func (s *Screen) Loading(on bool) {
+	if view := s.current(); view != nil {
+		view.SetLoading(on)
+	}
+}
+
 func (s *Screen) Fail(note string) {
 	if view := s.current(); view != nil {
 		view.SetPicture(false)

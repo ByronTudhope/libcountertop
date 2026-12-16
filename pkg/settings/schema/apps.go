@@ -65,6 +65,7 @@ const (
 	AppTimers     = "timers"
 	AppTV         = "tv"
 	AppYouTube    = "youtube"
+	AppIPTV       = "iptv"
 )
 
 func DefaultApps() Apps { return Apps{Dock: []string{AppPlayer, AppCalls}, Icons: AppIconsMedium} }

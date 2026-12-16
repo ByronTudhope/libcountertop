@@ -1232,6 +1232,9 @@ features:
   groups:
     _: Gruppi di altoparlanti
     hint: Riproduci nei gruppi di altoparlanti di Google Home
+  iptv:
+    _: IPTV
+    hint: Server e account
   jellyfin:
     _: Jellyfin
     hint: Server e accesso
@@ -1729,6 +1732,55 @@ ink:
   red: Rosso
   theme: Tema
   violet: Viola
+iptv:
+  all: Tutti i canali
+  app: IPTV
+  connecting: Connessione al server IPTV…
+  empty: Nessun canale qui
+  expires: L'account scade
+  find: Cerca canali
+  group:
+    iptv: IPTV
+  allmovies: Tutti i film
+  allshows: Tutte le serie
+  cast: 'Cast: {{.Names}}'
+  director: 'Regia: {{.Name}}'
+  episode: 'Episodio {{.N}}'
+  findmovies: Cerca film
+  findshows: Cerca serie
+  hours: '{{.N}} h'
+  hours_minutes: '{{.H}} h {{.M}} min'
+  kinds: '{{.N}} categorie'
+  live: TV in diretta
+  minutes: '{{.N}} min'
+  movies: Film
+  none: Ancora niente qui
+  play: Riproduci
+  season: 'Stagione {{.N}}'
+  series: Serie TV
+  noaccount: Inserisci server, nome utente e password IPTV nelle Impostazioni
+  noguide: Nessuna guida
+  nothing: Nessun canale trovato
+  refused: Il server IPTV ha rifiutato questo account
+  setting:
+    password:
+      _: Password
+      help: Password del tuo account IPTV
+    server:
+      _: Server
+      help: Indirizzo del server Xtream Codes del tuo fornitore IPTV, per esempio tv.example.com:8080; senza schema si usa http
+    username:
+      _: Nome utente
+      help: Nome utente del tuo account IPTV
+  starting: avvio…
+  status:
+    _: Stato
+    connecting: Connessione…
+    noaccount: Nessun account impostato
+    ready: Connesso
+    refused: Account rifiutato
+    unreachable: Server non raggiungibile
+  unreachable: Server IPTV non raggiungibile
 jellyfin:
   app: Jellyfin
   asking: Richiesta del codice di accesso…
@@ -1779,7 +1831,6 @@ jellyfin:
     signing: Accesso in corso…
     unreachable: Server non raggiungibile
     noserver: Nessun server impostato
-  cantplay: Non è possibile riprodurlo qui
   empty: Ancora niente qui
   episode: S{{.S}} E{{.E}}
   episodes: '{{.N}} episodi'
@@ -2228,7 +2279,6 @@ player:
 plex:
   app: Plex
   asking: Richiesta del codice di accesso…
-  cantplay: Non è possibile riprodurlo qui
   connecting: Connessione a Plex…
   empty: Ancora niente qui
   episode: S{{.S}} E{{.E}}
@@ -2912,7 +2962,6 @@ twitch:
     rating: Valutazione
     played: Ultima visione
     runtime: Durata
-  cantplay: Non è possibile riprodurlo qui
   empty: Ancora niente qui
   episode: S{{.S}} E{{.E}}
   fromstart: Riproduci dall'inizio

@@ -22,7 +22,21 @@ const (
 	buffered  = 90
 	clockTick = 50 * time.Millisecond
 	full      = 5 * time.Millisecond
+
+	maxH264Level = 41
 )
+
+func capH264Level(data []byte) {
+	for i := 0; i+6 < len(data); i++ {
+		if data[i] != 0 || data[i+1] != 0 || data[i+2] != 1 {
+			continue
+		}
+		if data[i+3]&0x1f == 7 && data[i+6] > maxH264Level {
+			data[i+6] = maxH264Level
+		}
+		i += 2
+	}
+}
 
 var ids atomic.Uint32
 
@@ -61,6 +75,8 @@ func codecOf(fourcc uint32) (uint32, error) {
 		return surface.AVC, nil
 	case playback.HEVC:
 		return surface.HEVC, nil
+	case playback.MPEG4:
+		return surface.MPEG4, nil
 	}
 	return 0, fmt.Errorf("video: no decoder for %08x", fourcc)
 }
@@ -271,7 +287,27 @@ func (pl Player) On(
 		}
 		rep.Shown, rep.Dropped = int(pl.Shown), int(pl.Dropped)
 	}
+	var send func(f videostream.Frame, flags uint32) (surface.Played, error)
+	format := ""
 	feed := func(f videostream.Frame, flags uint32) (surface.Played, error) {
+		if format == "" {
+			format = describe(codec, f.Data)
+			if head, rest := mpeg4Header(codec, f.Data); len(head) > 0 {
+				if pl, err := send(
+					videostream.Frame{Data: head, At: f.At},
+					flags|surface.SampleConfig,
+				); err != nil {
+					return pl, err
+				}
+				f.Data = rest
+			}
+		}
+		if codec == surface.AVC {
+			capH264Level(f.Data)
+		}
+		return send(f, flags)
+	}
+	send = func(f videostream.Frame, flags uint32) (surface.Played, error) {
 		for {
 			var pl surface.Played
 			var err error
@@ -336,6 +372,9 @@ func (pl Player) On(
 				flags = surface.SampleHide
 			}
 			pl, err := feed(f, flags)
+			if err != nil && rep.Shown == 0 && format != "" {
+				return rep, fmt.Errorf("video: decoding %s, %dx%d: %w", format, want.W, want.H, err)
+			}
 			if err != nil {
 				return rep, fmt.Errorf("video: decoding: %w", err)
 			}

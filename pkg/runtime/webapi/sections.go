@@ -46,7 +46,7 @@ var sections = []section{
 	{"settings.assistants", tierVoice, []string{"assistants", "ring"}},
 
 	{"settings.features", tierApplications, []string{
-		"youtube", "tv", "calendar", "todo", "mealie", "jellyfin", "twitch",
+		"youtube", "tv", "calendar", "todo", "mealie", "jellyfin", "twitch", "iptv",
 	}},
 }
 

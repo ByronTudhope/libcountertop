@@ -1232,6 +1232,9 @@ features:
   groups:
     _: Nhóm loa
     hint: Phát trong nhóm loa Google Home
+  iptv:
+    _: IPTV
+    hint: Máy chủ và tài khoản
   jellyfin:
     _: Jellyfin
     hint: Máy chủ và đăng nhập
@@ -1729,6 +1732,55 @@ ink:
   red: Đỏ
   theme: Giao diện
   violet: Tím
+iptv:
+  all: Tất cả kênh
+  app: IPTV
+  connecting: Đang kết nối máy chủ IPTV…
+  empty: Không có kênh
+  expires: Tài khoản hết hạn
+  find: Tìm kênh
+  group:
+    iptv: IPTV
+  allmovies: Tất cả phim
+  allshows: Tất cả phim bộ
+  cast: 'Diễn viên: {{.Names}}'
+  director: 'Đạo diễn: {{.Name}}'
+  episode: 'Tập {{.N}}'
+  findmovies: Tìm phim
+  findshows: Tìm phim bộ
+  hours: '{{.N}} giờ'
+  hours_minutes: '{{.H}} giờ {{.M}} phút'
+  kinds: '{{.N}} danh mục'
+  live: Truyền hình trực tiếp
+  minutes: '{{.N}} phút'
+  movies: Phim
+  none: Chưa có gì ở đây
+  play: Phát
+  season: 'Mùa {{.N}}'
+  series: Phim bộ
+  noaccount: Nhập máy chủ, tên người dùng và mật khẩu IPTV trong Cài đặt
+  noguide: Không có lịch phát sóng
+  nothing: Không tìm thấy kênh
+  refused: Máy chủ IPTV đã từ chối tài khoản này
+  setting:
+    password:
+      _: Mật khẩu
+      help: Mật khẩu tài khoản IPTV của bạn
+    server:
+      _: Máy chủ
+      help: Địa chỉ máy chủ Xtream Codes của nhà cung cấp IPTV, ví dụ tv.example.com:8080; không có giao thức thì dùng http
+    username:
+      _: Tên người dùng
+      help: Tên người dùng tài khoản IPTV của bạn
+  starting: đang mở…
+  status:
+    _: Trạng thái
+    connecting: Đang kết nối…
+    noaccount: Chưa có tài khoản
+    ready: Đã kết nối
+    refused: Tài khoản bị từ chối
+    unreachable: Không kết nối được máy chủ
+  unreachable: Không kết nối được máy chủ IPTV
 jellyfin:
   app: Jellyfin
   asking: Đang lấy mã đăng nhập…
@@ -1779,7 +1831,6 @@ jellyfin:
     signing: Đang đăng nhập…
     unreachable: Không kết nối được máy chủ
     noserver: Chưa đặt máy chủ
-  cantplay: Không thể phát nội dung này ở đây
   empty: Chưa có gì ở đây
   episode: S{{.S}} E{{.E}}
   episodes: '{{.N}} tập'
@@ -2228,7 +2279,6 @@ player:
 plex:
   app: Plex
   asking: Đang lấy mã đăng nhập…
-  cantplay: Không thể phát nội dung này ở đây
   connecting: Đang kết nối Plex…
   empty: Chưa có gì ở đây
   episode: S{{.S}} E{{.E}}
@@ -2911,7 +2961,6 @@ twitch:
     rating: Đánh giá
     played: Xem gần đây
     runtime: Thời lượng
-  cantplay: Không thể phát nội dung này ở đây
   empty: Chưa có gì ở đây
   episode: S{{.S}} E{{.E}}
   fromstart: Phát từ đầu
