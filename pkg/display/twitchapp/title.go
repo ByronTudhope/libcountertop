@@ -188,9 +188,9 @@ func (a *App) watchedChip(it twitch.Item) gogui.View {
 		icon, label = "mdi:eye-off-outline", say.T("twitch.mark_unwatched")
 	}
 	return a.chip("twitch-watched-"+it.RatingKey, icon, label, false, func() {
-		safe.Go("jellyfin watched", func() {
+		safe.Go("twitch watched", func() {
 			if err := a.o.Twitch.SetWatched(it, !seen); err != nil {
-				slog.Warn("jellyfin watched", "item", it.RatingKey, "err", err)
+				slog.Warn("twitch watched", "item", it.RatingKey, "err", err)
 			}
 		})
 	})
@@ -232,9 +232,9 @@ func (a *App) subtitleChip(it twitch.Item) gogui.View {
 			}
 			for _, s := range choices {
 				if cmp.Or(s.ID, offValue) == values[0] {
-					safe.Go("jellyfin subtitles", func() {
+					safe.Go("twitch subtitles", func() {
 						if err := a.o.Twitch.SetSubtitle(it, s); err != nil {
-							slog.Warn("jellyfin subtitles", "item", it.RatingKey, "err", err)
+							slog.Warn("twitch subtitles", "item", it.RatingKey, "err", err)
 						}
 					})
 				}

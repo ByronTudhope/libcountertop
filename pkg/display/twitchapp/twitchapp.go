@@ -245,10 +245,10 @@ func (a *App) play(it twitch.Item, resume bool) {
 	a.starting, a.failed = it.RatingKey, ""
 	a.mu.Unlock()
 	a.redraw()
-	safe.Go("jellyfin play", func() {
+	safe.Go("twitch play", func() {
 		err := a.o.Twitch.Play(it, resume)
 		if err != nil {
-			slog.Warn("jellyfin play", "item", it.RatingKey, "err", err)
+			slog.Warn("twitch play", "item", it.RatingKey, "err", err)
 		}
 		a.mu.Lock()
 		a.starting = ""
