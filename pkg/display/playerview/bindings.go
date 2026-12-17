@@ -35,6 +35,7 @@ type Dependencies struct {
 	BluetoothSources func() shell.View
 	Mini             func() bool
 	PictureSize      func() int
+	Music            func()
 	VideoLayers      []func(w *gogui.Window, vw, vh int, shown bool) gogui.View
 }
 type Renderer struct {

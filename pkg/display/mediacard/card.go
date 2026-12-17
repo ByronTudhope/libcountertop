@@ -190,6 +190,11 @@ func (c *Card) Follow() {
 
 func (c *Card) Open() { c.open() }
 
+func (c *Card) Active() bool {
+	now := c.options.Player.Now()
+	return now.Playing || now.Paused
+}
+
 func (c *Card) start(src Source) {
 	if c.video() {
 		slog.Info("the player opened", "by", fmt.Sprintf("%T", src), "as", "video")

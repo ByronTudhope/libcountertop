@@ -200,6 +200,7 @@ type Options struct {
 	YouTubeTVPage    func() shell.View
 	Player           playerview.Player
 	PlayerPage       func() shell.View
+	Music            func()
 	BluetoothSources func() shell.View
 	Lyrics           playerview.Lyrics
 	Volume           Volume
@@ -294,6 +295,7 @@ func New(o Options) *App {
 		BluetoothSources: o.BluetoothSources,
 		Mini:             func() bool { return o.Settings().Media.Mini },
 		PictureSize:      func() int { return o.Settings().Media.PictureSize },
+		Music:            o.Music,
 		VideoLayers:      o.VideoLayers,
 	})
 	a.home = homeview.New(homeview.Dependencies{

@@ -54,6 +54,25 @@ func GlyphCorner(
 	return placeCorner(x, level, GlyphButton(press, id, glyph, look, level, tap))
 }
 
+func IconCorner(
+	press Pressable,
+	id, name string,
+	vw int,
+	look CornerLook,
+	level float32,
+	tap func(),
+) gogui.View {
+	level = look.level(level)
+	st := cornerStyle()
+	st.Family = icons.Family
+	x := vw - int(gogui.PadLarge) - CornerSide()
+	return placeCorner(
+		x,
+		level,
+		cornerButton(press, id, icons.Glyph(icons.Named(name)), st, look, level, tap),
+	)
+}
+
 func GlyphButton(
 	press Pressable,
 	id, glyph string,
