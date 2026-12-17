@@ -254,7 +254,7 @@ apps:
   setting:
     icons:
       _: "Icon size"
-      help: "How large the Apps screen draws icons; they shrink if all apps would not fit"
+      help: "How large the Apps screen draws icons"
     dock:
       _: Apps in the dock
       help: Comma-separated app ids shown in the dock, in app order

@@ -254,7 +254,7 @@ apps:
   setting:
     icons:
       _: "Pictogramgrootte"
-      help: "Hoe groot het Apps-scherm pictogrammen toont; ze krimpen als niet alle apps passen"
+      help: "Hoe groot het Apps-scherm pictogrammen toont"
     dock:
       _: Apps in het dock
       help: Door komma's gescheiden app-id's in het dock, in app-volgorde

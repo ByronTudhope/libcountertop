@@ -254,7 +254,7 @@ apps:
   setting:
     icons:
       _: "Cỡ biểu tượng"
-      help: "Kích thước biểu tượng trên màn hình Ứng dụng; tự thu nhỏ nếu không đủ chỗ"
+      help: "Kích thước biểu tượng trên màn hình Ứng dụng"
     dock:
       _: Ứng dụng trên dock
       help: Mã ứng dụng trên dock, cách nhau bằng dấu phẩy, theo thứ tự ứng dụng

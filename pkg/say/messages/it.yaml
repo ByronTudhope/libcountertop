@@ -254,7 +254,7 @@ apps:
   setting:
     icons:
       _: "Dimensione icone"
-      help: "Quanto grandi sono le icone nella schermata App; si rimpiccioliscono se le app non ci stanno tutte"
+      help: "Quanto grandi sono le icone nella schermata App"
     dock:
       _: App nel dock
       help: ID delle app nel dock, separati da virgole, nell'ordine delle app

@@ -254,7 +254,7 @@ apps:
   setting:
     icons:
       _: "Symbolgröße"
-      help: "Wie groß der App-Bildschirm Symbole zeigt; sie werden kleiner, wenn sonst nicht alle Apps passen"
+      help: "Wie groß der App-Bildschirm Symbole zeigt"
     dock:
       _: Apps im Dock
       help: Kommagetrennte App-IDs im Dock, in App-Reihenfolge
