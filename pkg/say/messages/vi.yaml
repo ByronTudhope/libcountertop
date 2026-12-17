@@ -297,6 +297,9 @@ assistants:
     gemini:
       _: Từ đánh thức Gemini
       help: Cung cấp từ đánh thức "Hey Google" của Google, tải mô hình khi được chọn
+    follow_up_chime:
+      _: Âm báo hỏi tiếp
+      help: Phát âm báo đánh thức khi nghe tiếp sau một câu trả lời
     known_voices:
       _: Chỉ giọng nói đã nhận diện
       help: Chỉ bắt đầu yêu cầu khi từ đánh thức khớp với hồ sơ giọng nói đã đăng ký

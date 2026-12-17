@@ -297,6 +297,9 @@ assistants:
     gemini:
       _: Gemini-Aktivierungswort
       help: Bietet Googles Aktivierungswort „Hey Google“ an und lädt das Modell bei Auswahl herunter
+    follow_up_chime:
+      _: Ton bei Nachfrage
+      help: Spielt den Aktivierungston, wenn nach einer Antwort erneut zugehört wird
     known_voices:
       _: Nur erkannte Stimmen
       help: Startet eine Anfrage nur, wenn das Aktivierungswort zu einem eingelernten Stimmprofil passt

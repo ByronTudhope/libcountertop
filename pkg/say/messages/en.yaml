@@ -297,6 +297,9 @@ assistants:
     gemini:
       _: Gemini wake word
       help: Offers Google's "Hey Google" wake word, downloading its model when chosen
+    follow_up_chime:
+      _: Follow-up chime
+      help: Plays the wake chime when listening again after a reply
     known_voices:
       _: Recognized voices only
       help: Starts a request only when the wake word matches an enrolled voice profile

@@ -297,6 +297,9 @@ assistants:
     gemini:
       _: Parola di attivazione Gemini
       help: Offre la parola di attivazione "Hey Google", scaricando il modello quando scelta
+    follow_up_chime:
+      _: Suono di seguito
+      help: Riproduce il suono di attivazione quando torna ad ascoltare dopo una risposta
     known_voices:
       _: Solo voci riconosciute
       help: Avvia una richiesta solo se la parola di attivazione corrisponde a un profilo vocale registrato

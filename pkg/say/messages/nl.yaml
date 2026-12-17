@@ -297,6 +297,9 @@ assistants:
     gemini:
       _: Gemini-activeringswoord
       help: Biedt Googles activeringswoord "Hey Google" aan en downloadt het model bij keuze
+    follow_up_chime:
+      _: Vervolgtoon
+      help: Speelt de activeringstoon als er na een antwoord opnieuw wordt geluisterd
     known_voices:
       _: Alleen herkende stemmen
       help: Start een verzoek alleen als het activeringswoord bij een ingeleerd stemprofiel past
