@@ -117,6 +117,10 @@ func (c *Clock) WatchSteps(changed func(time.Duration)) func() {
 	})
 }
 
+func (c *Clock) WatchZone(changed func()) func() {
+	return c.zone.Changed.Listen(func(string) { changed() })
+}
+
 func (c *Clock) Entities() []esphome.Entity { return []esphome.Entity{c.zone.Select} }
 
 func (c *Clock) Restore() { c.zone.Restore() }
