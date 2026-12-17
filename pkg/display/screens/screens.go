@@ -293,6 +293,7 @@ func New(o Options) *App {
 		Muted:            func() bool { return o.Volume.Muted(schema.StreamMedia) },
 		BluetoothSources: o.BluetoothSources,
 		Mini:             func() bool { return o.Settings().Media.Mini },
+		PictureSize:      func() int { return o.Settings().Media.PictureSize },
 		VideoLayers:      o.VideoLayers,
 	})
 	a.home = homeview.New(homeview.Dependencies{
@@ -555,6 +556,7 @@ func (a *App) Run(ctx context.Context) error {
 		{Priority: priorityNotice, Build: a.timer, Covers: a.timerCovers},
 		{Priority: priorityNotice + 1, Build: a.assistantPanel, Covered: a.o.Stage.Unstage},
 		{Priority: playerview.PriorityMini, Build: a.player.Mini},
+		{Priority: playerview.PrioritySmall, Build: a.player.Small},
 		{Priority: priorityMarks, Build: a.privacyMarks},
 		{Priority: priorityTouches, Build: a.touchMarks},
 		{Priority: widgets.UpgradePriority, Build: a.upgradeCard, Covers: a.upgradeCovers},

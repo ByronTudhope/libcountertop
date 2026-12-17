@@ -19,6 +19,7 @@ import (
 const (
 	videoZ    = -2
 	controlsZ = -1
+	floatZ    = 4
 	buffered  = 90
 	clockTick = 50 * time.Millisecond
 	full      = 5 * time.Millisecond
@@ -62,9 +63,25 @@ func placement(
 	return x, y, m, at
 }
 
+func floating(
+	o geometry.Orientation,
+	fw, fh int,
+	layer, picture image.Point,
+	window geometry.Rect,
+) (x, y float32, m surface.Matrix, at geometry.Rect) {
+	r := fit(window.W, window.H, picture.X, picture.Y)
+	r.X += window.X
+	r.Y += window.Y
+	return o.Place(fw, fh, r, layer.X, layer.Y)
+}
+
 type slider interface {
 	Offset() int
 	Moved() <-chan struct{}
+}
+
+type floater interface {
+	Window() geometry.Rect
 }
 
 func codecOf(fourcc uint32) (uint32, error) {
@@ -184,6 +201,9 @@ func (pl Player) On(
 	fw, fh := p.Native()
 	layer := image.Pt(want.W, want.H)
 	picture := layer
+	if s.Width > 0 && s.Height > 0 {
+		picture = image.Pt(int(s.Width), int(s.Height))
+	}
 	var rep videostream.Report
 	visible := reused
 	sl, slides := p.(slider)
@@ -191,7 +211,15 @@ func (pl Player) On(
 	if slides {
 		moved = sl.Moved()
 	}
+	fl, floats := p.(floater)
 	face := func(o geometry.Orientation) error {
+		if floats {
+			if window := fl.Window(); window.W > 0 && window.H > 0 {
+				x, y, m, at := floating(o, fw, fh, layer, picture, window)
+				rep.Orientation, rep.At = o, at
+				return c.VideoPlace(id, x, y, m, floatZ, visible)
+			}
+		}
 		dy := 0
 		if slides {
 			dy = sl.Offset()

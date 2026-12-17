@@ -123,6 +123,35 @@ func TestANewPictureSizeIsPlacedThroughTheOpenLayer(t *testing.T) {
 	}
 }
 
+func TestAFloatingPictureFitsItsWindow(t *testing.T) {
+	window := geometry.Rect{X: 858, Y: 546, W: 384, H: 216}
+	x, y, m, at := floating(geometry.Rotate0, 1280, 800, hd, hd, window)
+	if x != 858 || y != 546 || at != window {
+		t.Fatalf("placed at %v,%v in %v", x, y, at)
+	}
+	if m.DsDx != 0.2 || m.DsDy != 0.2 {
+		t.Fatalf("matrix %+v", m)
+	}
+}
+
+func TestATallPictureThroughAWideLayerFillsATallWindow(t *testing.T) {
+	window := geometry.Rect{X: 858, Y: 400, W: 225, H: 400}
+	_, _, m, at := floating(
+		geometry.Rotate0,
+		1280,
+		800,
+		image.Pt(640, 360),
+		image.Pt(360, 640),
+		window,
+	)
+	if at != window {
+		t.Fatalf("placed in %v, want %v", at, window)
+	}
+	if m.DsDx != 225.0/640 || m.DsDy != 400.0/360 {
+		t.Fatalf("matrix %+v", m)
+	}
+}
+
 func TestUprightVideoIsScaledIntoPlace(t *testing.T) {
 	x, y, m, at := placement(geometry.Rotate0, 1200, 1920, hd, hd, 0)
 	if x != 0 || y != 622 || m != (surface.Matrix{DsDx: 0.625, DsDy: 0.625}) {

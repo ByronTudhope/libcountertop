@@ -2006,6 +2006,9 @@ media:
     mini:
       _: Mini player
       help: Shows a small player bar while media plays and no page is open
+    picture_size:
+      _: Picture in picture
+      help: Width of the shrunk video, in percent of the screen's long side; 0 to disable
     player:
       _: Player on start
       help: Whether the full player card opens when playback starts

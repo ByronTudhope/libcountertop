@@ -41,6 +41,29 @@ func SettingsCorner(
 	return placeCorner(x, level, SettingsButton(press, id, look, level, tap))
 }
 
+func GlyphCorner(
+	press Pressable,
+	id, glyph string,
+	vw int,
+	look CornerLook,
+	level float32,
+	tap func(),
+) gogui.View {
+	level = look.level(level)
+	x := vw - int(gogui.PadLarge) - CornerSide()
+	return placeCorner(x, level, GlyphButton(press, id, glyph, look, level, tap))
+}
+
+func GlyphButton(
+	press Pressable,
+	id, glyph string,
+	look CornerLook,
+	level float32,
+	tap func(),
+) gogui.View {
+	return cornerButton(press, id, glyph, cornerStyle(), look, level, tap)
+}
+
 func (l CornerLook) level(level float32) float32 {
 	if l == CornerSolid {
 		return 1

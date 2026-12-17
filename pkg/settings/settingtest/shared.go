@@ -30,6 +30,7 @@ var Shared = Coverage{
 		"Media.Buttons":             "media.buttons",
 		"Media.Player":              "media.player",
 		"Media.Mini":                "media.mini",
+		"Media.PictureSize":         "media.picture_size",
 		"Media.Background":          "media.background",
 		"Media.Autoplay":            "media.autoplay",
 		"Poster.Enabled":            "poster.on",
