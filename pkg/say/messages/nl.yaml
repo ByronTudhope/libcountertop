@@ -1065,6 +1065,7 @@ doorbell:
     chime: Belgeluid van de deurbel
     door:
       events: Gebeurtenisbron deurbel {{.N}}
+      full_duplex: Full-duplexaudio deurbel {{.N}}
       name: Naam deurbel {{.N}}
       talk: Terugspreekbron deurbel {{.N}}
       video: Videobron deurbel {{.N}}
@@ -1128,6 +1129,9 @@ doorbell:
       events:
         _: Gebeurtenissen
         help: 'Waar deurbelgebeurtenissen vandaan komen: Reolink, ONVIF, Home Assistant of automatisch'
+      full_duplex:
+        _: Full-duplexaudio
+        help: Blijf de bezoeker horen terwijl je praat. Dit kan een echo veroorzaken.
       name:
         _: Naam
         help: Deurnaam als titel van de deurbelmeldingen en de liveweergave

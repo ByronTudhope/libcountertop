@@ -1065,6 +1065,7 @@ doorbell:
     chime: Klingelton der Türklingel
     door:
       events: Ereignisquelle Türklingel {{.N}}
+      full_duplex: Vollduplex-Audio Türklingel {{.N}}
       name: Name Türklingel {{.N}}
       talk: Gegensprechquelle Türklingel {{.N}}
       video: Videoquelle Türklingel {{.N}}
@@ -1128,6 +1129,9 @@ doorbell:
       events:
         _: Ereignisse
         help: 'Woher die Ereignisse der Türklingel kommen: Reolink, ONVIF, Home Assistant oder automatisch'
+      full_duplex:
+        _: Vollduplex-Audio
+        help: Den Besucher auch beim Sprechen hören. Dabei kann ein Echo entstehen.
       name:
         _: Name
         help: Türname als Titel der Türklingel-Hinweise und der Live-Ansicht

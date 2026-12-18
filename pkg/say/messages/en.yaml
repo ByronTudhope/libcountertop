@@ -1071,6 +1071,7 @@ doorbell:
     chime: Doorbell ring sound
     door:
       events: Doorbell {{.N}} event source
+      full_duplex: Doorbell {{.N}} full duplex audio
       name: Doorbell {{.N}} name
       talk: Doorbell {{.N}} talkback source
       video: Doorbell {{.N}} video source
@@ -1134,6 +1135,9 @@ doorbell:
       events:
         _: Events
         help: 'Where doorbell events come from: Reolink, ONVIF, Home Assistant, or auto'
+      full_duplex:
+        _: Full duplex audio
+        help: Keep hearing the visitor while you talk. This may cause an echo.
       name:
         _: Name
         help: Door name shown as the title of its doorbell alerts and live view

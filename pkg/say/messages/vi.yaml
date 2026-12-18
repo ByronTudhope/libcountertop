@@ -1065,6 +1065,7 @@ doorbell:
     chime: Âm thanh chuông cửa
     door:
       events: Nguồn sự kiện chuông cửa {{.N}}
+      full_duplex: Âm thanh song công chuông cửa {{.N}}
       name: Tên chuông cửa {{.N}}
       talk: Nguồn nói chuyện chuông cửa {{.N}}
       video: Nguồn video chuông cửa {{.N}}
@@ -1128,6 +1129,9 @@ doorbell:
       events:
         _: Sự kiện
         help: 'Nguồn sự kiện chuông cửa: Reolink, ONVIF, Home Assistant hoặc tự động'
+      full_duplex:
+        _: Âm thanh song công
+        help: Vẫn nghe được khách khi bạn nói. Có thể có tiếng vọng.
       name:
         _: Tên
         help: Tên cửa hiển thị làm tiêu đề cảnh báo và chế độ xem trực tiếp

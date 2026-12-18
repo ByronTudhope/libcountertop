@@ -1065,6 +1065,7 @@ doorbell:
     chime: Suono campanello
     door:
       events: Campanello {{.N}} sorgente eventi
+      full_duplex: Campanello {{.N}} audio full duplex
       name: Campanello {{.N}} nome
       talk: Campanello {{.N}} sorgente audio bidirezionale
       video: Campanello {{.N}} sorgente video
@@ -1128,6 +1129,9 @@ doorbell:
       events:
         _: Eventi
         help: 'Origine degli eventi del campanello: Reolink, ONVIF, Home Assistant o auto'
+      full_duplex:
+        _: Audio full duplex
+        help: Continua a sentire il visitatore mentre parli. Potrebbe verificarsi un effetto eco.
       name:
         _: Nome
         help: Nome della porta mostrato come titolo dei suoi avvisi e della vista dal vivo
